@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#264e3d" id="meta-theme-color" />
+  <title>小笠原の生き物（植物・鳥類・陸産貝類・昆虫）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --theme-primary: #264e3d;
+      --theme-primary-dark: #1b3a2d;
+      --theme-soft: #e9f1ed;
+      --theme-bg: #f6f5f0;
+      --theme-card: #fffefa;
+      --theme-border: #dedad0;
+      --theme-muted: #5b6961;
+    }
+    body.taxon-bird {
+      --theme-primary: #224659;
+      --theme-primary-dark: #173240;
+      --theme-soft: #e8eff3;
+      --theme-bg: #f4f6f7;
+      --theme-card: #fffefa;
+      --theme-border: #d7dfe4;
+      --theme-muted: #56666e;
+    }
+    body.taxon-snail_insect {
+      --theme-primary: #5a4632;
+      --theme-primary-dark: #3f3021;
+      --theme-soft: #f2ece4;
+      --theme-bg: #f8f6f2;
+      --theme-card: #fffefa;
+      --theme-border: #e2d9cb;
+      --theme-muted: #6b5e50;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--theme-bg);
+      color: #212b25;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: max(3rem, env(safe-area-inset-bottom));
+      transition: background-color 0.22s ease;
+    }
+    .bg-theme { background-color: var(--theme-primary); }
+    .bg-theme-dark { background-color: var(--theme-primary-dark); }
+    .bg-theme-soft { background-color: var(--theme-soft); }
+    .text-theme { color: var(--theme-primary); }
+    .text-muted { color: var(--theme-muted); }
+    .border-theme { border-color: var(--theme-primary); }
+    .field-card {
+      background-color: var(--theme-card);
+      border: 1px solid var(--theme-border);
+      box-shadow: 0 1px 6px rgba(33, 43, 37, 0.04);
+    }
+    .tab-active {
+      background-color: #ffffff;
+      color: var(--theme-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    button, label { touch-action: manipulation; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-theme text-white shadow-xs transition-colors" style="padding-top: env(safe-area-inset-top);">
+    <div class="max-w-2xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <button type="button" onclick="switchTab('home')" class="flex items-center gap-1.5 sm:gap-2 text-left focus:outline-none min-w-0">
+        <span id="header-icon" class="text-lg shrink-0">🌴</span>
+        <span id="header-title" class="font-bold text-sm sm:text-base tracking-wide truncate">小笠原の生き物</span>
+      </button>
+      <nav class="flex items-center gap-0.5 bg-theme-dark/90 p-1 rounded-full text-xs sm:text-sm font-semibold shrink-0">
+        <button type="button" id="nav-home" onclick="switchTab('home')" class="tab-active px-2.5 py-1 rounded-full transition">ホーム</button>
+        <button type="button" id="nav-identify" onclick="switchTab('identify')" class="px-2.5 py-1 rounded-full text-white/85 hover:text-white transition">質問</button>
+        <button type="button" id="nav-photo" onclick="switchTab('photo')" class="px-2.5 py-1 rounded-full text-white/85 hover:text-white transition">写真</button>
+        <button type="button" id="nav-guide" onclick="switchTab('guide')" class="px-2.5 py-1 rounded-full text-white/85 hover:text-white transition">図鑑</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 分類群スイッチャーバー -->
+  <div class="bg-[#fffefa]/90 backdrop-blur border-b border-[#dedad0] sticky top-[50px] sm:top-[52px] z-20">
+    <div class="max-w-2xl mx-auto px-3.5 sm:px-4 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1 bg-[#efede6] p-1 rounded-xl w-full sm:w-auto overflow-x-auto no-scrollbar">
+        <button type="button" id="taxon-btn-plant" onclick="switchTaxon('plant')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold bg-[#264e3d] text-white transition flex items-center justify-center gap-1 shrink-0">
+          <span>🌱</span><span id="taxon-label-plant">植物</span>
+        </button>
+        <button type="button" id="taxon-btn-bird" onclick="switchTaxon('bird')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-[#48574e] hover:text-[#224659] transition flex items-center justify-center gap-1 shrink-0">
+          <span>🐦</span><span id="taxon-label-bird">鳥類</span>
+        </button>
+        <button type="button" id="taxon-btn-snail_insect" onclick="switchTaxon('snail_insect')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-[#48574e] hover:text-[#5a4632] transition flex items-center justify-center gap-1 shrink-0">
+          <span>🐌</span><span id="taxon-label-snail_insect">陸産貝・昆虫</span>
+        </button>
+      </div>
+      <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f2f0ea] text-[#3c4d43] text-[11px] font-medium shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#2e7d54]"></span>オフライン図鑑済
+      </span>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-3.5 sm:px-4 pt-4 sm:pt-5 space-y-4">
+
+    <!-- ==================== 1. ホーム画面 ==================== -->
+    <section id="view-home" class="space-y-4">
+      <div class="field-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-theme-soft text-theme text-xs font-bold">小笠原諸島 フィールド観察ツール</span>
+          <span class="text-[11px] text-muted">迷いながら確かめる・圏外でも使える</span>
+        </div>
+
+        <div class="space-y-1">
+          <h1 id="home-title" class="text-xl sm:text-2xl font-bold text-[#1d3529]">小笠原の植物を調べる</h1>
+          <p id="home-desc" class="text-xs sm:text-sm text-muted leading-relaxed">小笠原諸島の木本・草本・シダ植物（固有種・在来種・外来種）と集落・庭先の園芸種を、写真・質問・図鑑から落ち着いて調べられます。</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 pt-1">
+          <button type="button" onclick="switchTab('photo')" class="w-full p-4 sm:p-5 rounded-2xl bg-theme hover:opacity-95 text-white text-left flex items-center gap-4 transition active:scale-[0.99]">
+            <span class="text-2xl sm:text-3xl shrink-0">📷</span>
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-base sm:text-lg">写真から判定する</div>
+              <div id="home-photo-sub" class="text-xs text-white/85 mt-0.5">野生・園芸植物や野鳥の写真から候補・見分け方・島のトリビアを表示</div>
+            </div>
+            <span class="text-xl opacity-80 shrink-0">›</span>
+          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="switchTab('identify')" class="p-4 rounded-2xl bg-[#f9f8f4] hover:bg-[#eff4f1] border border-[#dedad0] text-left flex items-center gap-3.5 transition active:scale-[0.99]">
+              <span class="text-2xl shrink-0">🔍</span>
+              <div class="min-w-0">
+                <div class="font-bold text-sm sm:text-base text-[#1d3529]">質問から探す</div>
+                <div class="text-xs text-muted">「たぶん」も交えて特徴から絞り込み</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="switchTab('guide')" class="p-4 rounded-2xl bg-[#f9f8f4] hover:bg-[#eff4f1] border border-[#dedad0] text-left flex items-center gap-3.5 transition active:scale-[0.99]">
+              <span class="text-2xl shrink-0">📚</span>
+              <div class="min-w-0">
+                <div class="font-bold text-sm sm:text-base text-[#1d3529]">図鑑を見る</div>
+                <div class="text-xs text-muted" id="home-guide-count">全収録種の一覧・比較</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 現場の気づき・提供写真ログ管理バー -->
+      <div class="field-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-xs">
+        <div class="text-muted truncate">
+          <span class="font-bold text-[#2d4035]">📝 現場の気づき・提供写真ログ</span>
+          <span id="home-fb-summary" class="ml-1.5">（Exif/GPS自動削除済）</span>
+        </div>
+        <button type="button" onclick="openFeedbackManager()" class="px-3 py-1.5 rounded-xl bg-[#efede6] hover:bg-[#e5e2d9] text-[#2d4035] font-bold shrink-0 transition">
+          確認・出力
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 質問から探す画面 ==================== -->
+    <section id="view-identify" class="hidden space-y-4">
+      <div class="field-card rounded-2xl p-3.5 sm:p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-theme flex items-center gap-1.5">
+            <span>⏳</span><span>いま見ている「時間軸・ステージ」</span>
+          </span>
+          <span class="text-[11px] text-muted">成長段階や季節の姿を反映</span>
+        </div>
+        <div id="stage-selector-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <div id="identify-chips" class="flex flex-wrap gap-1.5"></div>
+      <div id="identify-question-box" class="field-card rounded-2xl p-4 sm:p-5"></div>
+      <div id="identify-candidates-box" class="field-card rounded-2xl p-4 sm:p-5"></div>
+    </section>
+
+    <!-- ==================== 3. 写真から判定する画面 ==================== -->
+    <section id="view-photo" class="hidden space-y-4">
+      <div class="field-card rounded-2xl p-3.5 sm:p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-theme flex items-center gap-1.5">
+            <span>⏳</span><span>観察対象の状態・ステージ（任意）</span>
+          </span>
+          <span class="text-[11px] text-muted">季節・成長段階ならではの注目点を提示</span>
+        </div>
+        <div id="photo-stage-selector-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <details class="field-card rounded-2xl overflow-hidden">
+        <summary class="px-4 py-3 text-xs sm:text-sm font-semibold text-[#2d4639] cursor-pointer flex items-center justify-between select-none">
+          <span>🔑 AI認識設定（Gemini APIキー設定）</span>
+          <span id="api-status-badge" class="px-2 py-0.5 rounded-full bg-theme-soft text-theme text-xs font-bold">未設定（オフライン判定可）</span>
+        </summary>
+        <div class="px-4 pb-4 pt-2 border-t border-[#ece8de] space-y-2 text-xs text-muted">
+          <p>AI写真判定を使う場合は、ご自身のGemini APIキーを入力して「保存」を押してください（端末内のみに保存され外部送信されません）。</p>
+          <div class="flex gap-2">
+            <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#d5d0c5] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#264e3d]" />
+            <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-theme text-white font-bold text-xs shrink-0">保存</button>
+            <button type="button" onclick="clearApiKey()" class="px-3 py-2 rounded-xl border border-[#d5d0c5] bg-white text-xs shrink-0">削除</button>
+          </div>
+        </div>
+      </details>
+
+      <div class="field-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="cursor-pointer rounded-2xl border border-dashed border-theme bg-theme-soft/50 hover:bg-theme-soft active:scale-[0.98] p-4 flex flex-col items-center justify-center gap-1.5 text-center transition">
+            <span class="text-2xl">📁</span>
+            <span class="font-bold text-sm text-theme">写真を選択</span>
+            <span class="text-[11px] text-muted">アルバムから選ぶ</span>
+            <input type="file" id="input-photo-library" accept="image/*" class="hidden" onchange="onPhotoSelected(event)" />
+          </label>
+
+          <label class="cursor-pointer rounded-2xl border border-dashed border-theme bg-theme-soft/50 hover:bg-theme-soft active:scale-[0.98] p-4 flex flex-col items-center justify-center gap-1.5 text-center transition">
+            <span class="text-2xl">📷</span>
+            <span class="font-bold text-sm text-theme">写真を撮る</span>
+            <span class="text-[11px] text-muted">カメラを起動</span>
+            <input type="file" id="input-photo-camera" accept="image/*" capture="environment" class="hidden" onchange="onPhotoSelected(event)" />
+          </label>
+        </div>
+
+        <div id="photo-preview-section" class="hidden space-y-3 pt-1">
+          <div class="rounded-2xl bg-[#f7f6f1] border border-[#dedad0] p-3 flex justify-center">
+            <img id="photo-preview-img" alt="選択された写真" class="max-h-72 rounded-xl object-contain" />
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" id="btn-run-photo-ai" onclick="runPhotoIdentification()" class="flex-1 py-3.5 px-4 rounded-xl bg-theme hover:opacity-95 active:scale-[0.99] text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition">
+              <span>🔍 この写真で判定する</span>
+            </button>
+            <button type="button" onclick="clearSelectedPhoto()" class="px-4 py-3.5 rounded-xl border border-[#d5d0c5] bg-white hover:bg-[#f4f3ee] text-sm font-semibold text-muted shrink-0">
+              クリア
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-[#ece8de] space-y-1.5">
+            <div class="text-xs font-semibold text-muted">💡 正解写真としてローカル学習保存（圏外オフライン判定用）</div>
+            <div class="flex gap-2">
+              <select id="teach-species-select" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#d5d0c5] bg-[#faf9f5] text-xs sm:text-sm"></select>
+              <button type="button" onclick="registerReferencePhoto()" class="px-3.5 py-2 rounded-xl border border-theme text-theme hover:bg-theme-soft font-bold text-xs shrink-0">
+                正解として登録
+              </button>
+            </div>
+            <div id="teach-status-msg" class="text-xs text-theme font-medium"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="photo-result-box" class="hidden field-card rounded-2xl p-4 sm:p-5 space-y-4"></div>
+    </section>
+
+    <!-- ==================== 4. 図鑑画面 ==================== -->
+    <section id="view-guide" class="hidden space-y-4">
+      <div class="field-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 id="guide-title" class="text-lg font-bold text-[#1d3529]">小笠原 植物図鑑</h2>
+          <span id="guide-count-badge" class="text-xs font-semibold text-muted"></span>
+        </div>
+
+        <input type="search" id="guide-search-input" placeholder="和名・別名・学名・形質・広域環境で検索..." oninput="renderGuide()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#d5d0c5] bg-[#faf9f5] text-sm focus:outline-none focus:ring-2 focus:ring-[#264e3d]" />
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="guide-filter-tabs"></div>
+
+        <div id="guide-list-container" class="divide-y divide-[#ece8de]"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 詳細モーダル ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeDetailModal()">
+    <div class="bg-[#fffefa] w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[86dvh] overflow-y-auto p-5 sm:p-6 shadow-xl space-y-4 border border-[#dedad0]" style="padding-bottom: max(1.5rem, env(safe-area-inset-bottom));">
+      <div id="detail-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 利用者フィードバック送信モーダル ==================== -->
+  <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeFeedbackModal()">
+    <div class="bg-[#fffefa] w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[88dvh] overflow-y-auto p-5 sm:p-6 shadow-xl space-y-4 border border-[#dedad0]" style="padding-bottom: max(1.5rem, env(safe-area-inset-bottom));">
+      <div id="feedback-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== フィードバック管理・エクスポートモーダル ==================== -->
+  <div id="fb-manager-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeFeedbackManager()">
+    <div class="bg-[#fffefa] w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[88dvh] overflow-y-auto p-5 sm:p-6 shadow-xl space-y-4 border border-[#dedad0]" style="padding-bottom: max(1.5rem, env(safe-area-inset-bottom));">
+      <div id="fb-manager-body"></div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="app-toast" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-[#212b25] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg max-w-[90vw] text-center"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 状態・ストレージ定義
+    // =========================================================================
+    const STORAGE_KEYS = {
+      apiKey: 'ogasawara_gemini_api_key_v1',
+      refPhotos: 'ogasawara_ref_photos_v1',
+      feedbacks: 'ogasawara_field_feedbacks_v1'
+    };
+
+    const STATE = {
+      tab: 'home',
+      taxon: 'plant',
+      stage: 'any',
+      answers: {},
+      tentative: false,
+      guideFilter: 'all',
+      selectedPhotoDataUrl: '',
+      selectedPhotoRawUrl: '',
+      lastPhotoResult: null
+    };
+
+    const STAGES_BY_TAXON = {
+      plant: [
+        { id: 'any', label: '指定なし', hint: '' },
+        { id: 'seedling', label: '芽生え・幼木', hint: '幼木・芽生え期は成木と葉形や切れ込みが異なる場合があります。枝先と下葉を見比べてみましょう。' },
+        { id: 'mature', label: '成木・葉のみ', hint: '花・実がない時期は「節ごとの葉のつき方（対生・互生・輪生）」と葉裏・樹皮が安定した手がかりです。' },
+        { id: 'flower_fruit', label: '花・実がついている', hint: '花弁の枚数、雄しべの色、果実の形や割れ方に決定的な種差が現れます。' },
+        { id: 'autumn', label: '紅葉・落葉期', hint: '亜熱帯の小笠原でも、古い葉が朱色に色づく種（シマホルトノキ等）や一斉落葉する種（モモタマナ等）があります。' }
+      ],
+      bird: [
+        { id: 'any', label: '指定なし', hint: '' },
+        { id: 'chick', label: '幼鳥・若鳥', hint: '幼鳥は成鳥より羽色が淡く縦斑が多かったり、くちばしの基部が黄色かったりします。' },
+        { id: 'breeding', label: '繁殖期・夏羽', hint: '夏羽や繁殖期は飾り羽や嘴・足の色が鮮やかになり、さえずりも活発です。' },
+        { id: 'winter', label: '冬羽・渡り期', hint: 'シギ・チドリ類や海鳥の冬羽は地味な灰褐色になるため、体格・くちばしの長さと反り・行動に注目します。' }
+      ],
+      snail_insect: [
+        { id: 'any', label: '指定なし', hint: '' },
+        { id: 'larva', label: '幼虫・幼貝', hint: 'カタマイマイの幼貝は殻口が薄く外唇が反り返りません。昆虫の幼虫は食草も重要な手がかりです。' },
+        { id: 'adult', label: '成虫・成貝', hint: '成貝では殻口の縁（外唇）が厚く反り返り、螺塔の高さや色帯パターンで種を見分けます。' }
+      ]
+    };
+
+    const ENV_STORIES = {
+      coastal: {
+        title: '海岸の最前線（塩風・乾燥・海流散布）',
+        desc: '潮風や強い日差しにさらされる海辺では、厚く光沢のある葉で水分を守ったり、海流で種子を運んだりと、海と陸をつなぐ適応が見られます。'
+      },
+      dry_scrub: {
+        title: '乾性低木林（風衝・浅い土壌）',
+        desc: '尾根筋や岩場などの乾燥環境では、背丈を抑えて枝を密に張り、小さく硬い革質の葉を持つ小笠原独自の低木群落が育ちます。'
+      },
+      wet_forest: {
+        title: '湿潤な山地林（雲霧と照葉樹林）',
+        desc: '霧がかかりやすい山地林では、水分を好む固有高木・木性シダ・陸産貝類が重なり合い、小笠原の森林の骨格をつくっています。'
+      },
+      settlement: {
+        title: '集落・二次林・庭先（人と自然の境界）',
+        desc: 'かつての開拓や暮らしの営みとつながる場所です。人の手で持ち込まれた外来種や熱帯園芸種と、島の在来種が隣り合って見られます。'
+      },
+      sea_sky: {
+        title: '外洋・断崖・干潟（海と空の回廊）',
+        desc: '断崖の岩棚や外洋、干潟は、海鳥たちの繁殖地や渡り鳥の中継地として小笠原の豊かな生態系を支えています。'
+      }
+    };
+
+    // =========================================================================
+    // 2. 収録種データベース（植物180種・鳥類32種・陸産貝・昆虫24種＝計236種）
+    // =========================================================================
+    // コンパクト定義ヘルパー: [id, name, sci, status, env, traitsObj, keyPoint, trivia]
+    function mkPlant(id, name, sci, status, env, traits, keyPoint, trivia = '') {
+      return { id, taxon: 'plant', name, scientific: sci, status, env, traits, keyPoint, trivia };
+    }
+    function mkBird(id, name, sci, status, env, traits, keyPoint, trivia = '') {
+      return { id, taxon: 'bird', name, scientific: sci, status, env, traits, keyPoint, trivia };
+    }
+    function mkBug(id, name, sci, status, env, traits, keyPoint, trivia = '') {
+      return { id, taxon: 'snail_insect', name, scientific: sci, status, env, traits, keyPoint, trivia };
+    }
+
+    const RAW_PLANTS = [
+      // --- 固有・在来木本・ヤシ・木性シダ ---
+      ['ogasawarabirou', 'オガサワラビロウ', 'Livistona boninensis', '固有種', 'coastal', { habit: 'palm', arrangement: 'whorled', leafShape: 'palmate', edge: 'spiny', habitat: '海岸・山地全域' }, '扇状に深く裂ける掌状葉と、葉柄の縁に並ぶ黒い鋭いトゲが決定的な特徴。', 'かつては葉が屋根葺きや団扇・民具に利用され、島の暮らしと深く結びついてきました。'],
+      ['noyashi', 'ノヤシ', 'Clinostigma savoryanum', '固有種', 'wet_forest', { habit: 'palm', arrangement: 'whorled', leafShape: 'pinnate', edge: 'entire', habitat: '湿潤な山地林' }, '幹の上部に緑色の葉鞘筒（クラウンシャフト）があり、優雅に垂れる羽状複葉を持つ固有ヤシ。', '「オガサワラヤシ」とも呼ばれ、湿潤な山地林の樹冠を象徴する固有ヤシです。'],
+      ['takonoki', 'タコノキ', 'Pandanus boninensis', '固有種', 'coastal', { habit: 'tree', arrangement: 'whorled', leafShape: 'linear', edge: 'spiny', habitat: '海岸〜山地林' }, '四方へ伸びる太い支柱根、螺旋状に束生する剣状葉、秋に橙色に熟すパイナップル状の集合果。', 'タコの足のような支柱根から名付けられ、若芽（芯）は戦前まで山菜として食されました。'],
+      ['muninhimetsubaki', 'ムニンヒメツバキ', 'Schima mertensiana', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '山地照葉樹林' }, '暗褐色で縦に深く裂ける樹皮と厚い全縁の照葉。初夏に白い5弁花を咲かせ花弁が丸ごと落ちる。', '小笠原の森林を代表する高木で、材はかつて建築や船材にも使われました。'],
+      ['shimahorutonoki', 'シマホルトノキ', 'Elaeocarpus photiniifolius', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '山地照葉樹林' }, '灰褐色の滑らかな樹皮と浅い波状鋸歯。季節を問わず古い葉が鮮やかな朱色に紅葉して混じる。', '常緑の緑葉の中に点々と朱色の紅葉が混じるため、遠目からでもムニンヒメツバキと区別できます。'],
+      ['tamana', 'タマナ（テリハボク）', 'Calophyllum inophyllum', '在来種', 'coastal', { habit: 'tree', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '海岸防風林' }, '厚く強い光沢の葉が対生し、主脈から非常に細かく平行な側脈が無数に走る。丸い海流散布果実。', '「タマナ」は小笠原での伝統呼称。防風林として植えられ、種子からは油（タマナオイル）が採れます。'],
+      ['momotamana', 'モモタマナ', 'Terminalia catappa', '在来種', 'coastal', { habit: 'tree', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '海岸・集落周辺' }, '大きな倒卵形の葉が枝先に車軸状に集まり、冬〜春先に赤く紅葉して一斉落葉する。アーモンド形の果実。', '種の胚乳がアーモンドに似た風味を持つため、別名「コバテイシ」「インディアンアーモンド」とも呼ばれます。'],
+      ['oohamabou', 'オオハマボウ', 'Hibiscus tiliaceus', '在来種', 'coastal', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '海岸・河口域' }, '大きなハート形の葉（裏面が灰白色で星状毛密生）と、中心が暗紅色の黄色い花（夕方に橙赤変化）。', '樹皮の繊維は強靭で、かつては縄や漁網の材料として太平洋各地で利用されました。'],
+      ['terihahamabou', 'テリハハマボウ', 'Hibiscus glaber', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '山地〜乾性低木林' }, 'オオハマボウに似るが葉の両面が緑色で強い光沢があり、星状毛がほとんどない固有種。', '海辺のオオハマボウから内陸・山地へ適応放散して分化した固有種と考えられています。'],
+      ['kurotetsu', 'クロテツ', 'Pouteria obovata', '在来種', 'dry_scrub', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '海岸〜乾性低木林' }, '枝や葉柄を傷つけると白い乳液が出る。葉裏が黄褐色〜銀褐色の絹毛を帯びることが多い。', '材が非常に硬く重いため「黒鉄（クロテツ）」の名がつきました。'],
+      ['akatetsu', 'アカテツ', 'Planchonella boninensis', '固有種', 'dry_scrub', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '若枝や葉裏に赤褐色の密毛があり、枝を折ると白い乳液が出る固有高木。', 'クロテツの近縁固有種で、葉裏の赤褐色の毛と細長い葉形が目安になります。'],
+      ['shimamokusei', 'シマモクセイ', 'Osmanthus insularis', '在来種', 'dry_scrub', { habit: 'tree', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '乾性〜湿性林' }, '革質の楕円形葉が対生し、幼木では葉縁に鋭い鋸歯が出ることがある。秋に芳香のある小花。', '成木になると葉縁のギザギザが消えて全縁になる二形性があります。'],
+      ['himemasaki', 'ヒメマサキ', 'Euonymus boninensis', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '乾性低木林' }, '小さな革質の楕円形葉が対生し、浅い鋸歯がある。熟すと4裂して橙赤色の仮種皮に包まれた種子が顔を出す。', '乾燥した尾根筋でもよく見られる固有低木です。'],
+      ['hauchiwanoki', 'ハウチワノキ', 'Dodonaea viscosa', '在来種', 'dry_scrub', { habit: 'shrub', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '乾性低木林・裸地' }, '細長い倒披針形の葉に樹脂質の光沢・粘り気があり、2〜3枚の翼がついた軍配状の蒴果をつける。', '翼のある果実が天狗の羽団扇に似ていることが和名の由来です。'],
+      ['udonoki', 'ウドノキ', 'Pisonia umbellifera', '在来種', 'wet_forest', { habit: 'tree', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '湿潤な山地林' }, '大形で柔らかい葉が対生〜偽輪生し、細長い果実の表面から強い粘液を出して海鳥の羽毛に付着する。', '海鳥にくっついて海洋島へ分布を広げる「バードキャッチャー・ツリー」の仲間です。'],
+      ['yaroudo', 'ヤロード', 'Ochrosia nakaiana', '固有種', 'dry_scrub', { habit: 'tree', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '海岸〜乾性低木林' }, '光沢のある長楕円形葉が3〜4枚輪生し、枝を折ると白い乳液が出る。2個対になった橙赤色の果実。', '「ヤロード」は欧米系住民由来の島言葉（Yellow wood転訛説など）が残るユニークな和名です。'],
+      ['oobashirotetsu', 'オオバシロテツ', 'Boninia glabra', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '山地照葉樹林' }, '小笠原固有属（ボニニア属）の高木。大きな楕円形葉が対生し、葉に透明な油点（柑橘様の香り）がある。', '属名 Boninia は小笠原の英名 Bonin Islands にちなんで命名されました。'],
+      ['shirotetsu', 'シロテツ', 'Boninia grisea', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, 'オオバシロテツより葉が小さく、葉裏が白っぽく粉を吹いたように見える固有低木〜小高木。', '乾性低木林の代表的な固有属植物です。'],
+      ['urajirokomurasaki', 'ウラジロコムラサキ', 'Callicarpa subpubescens', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '乾性低木林・林縁' }, '対生する葉の裏面に灰白色〜淡褐色の星状毛が密生し、秋に光沢のある紫色の小さな果実が群がりつく。', '本土のムラサキシキブの仲間で、小笠原で固有種化した美しい低木です。'],
+      ['oobashimamurasaki', 'オオバシマムラサキ', 'Callicarpa glabra', '固有種', 'wet_forest', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '湿潤な山地林' }, 'ウラジロコムラサキと異なり葉裏に星状毛がなく無毛で緑色。母島などの湿潤林に生育。', '環境の違い（乾燥環境 vs 湿潤環境）で葉裏の毛の有無が分かれた好例です。'],
+      ['ogasawarabochouji', 'オガサワラボチョウジ', 'Psychotria homalosperma', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '湿潤な山地林' }, '対生する葉の柄の付け根に大きな托葉があり、白い筒状花と熟すと赤〜黒紫色になる果実をつける。', 'コーヒーノキと同じアカネ科に属する固有種です。'],
+      ['shimataimintachibana', 'シマタイミンタチバナ', 'Myrsine maximowiczii', '固有種', 'dry_scrub', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '乾性〜湿性林' }, '厚く革質の倒卵形〜楕円形葉が枝先に集まり、枝に直接小さな花や黒紫色の果実が密生してつく。', '葉に黒点や線状の腺点が見えるのがサクラソウ科（旧ヤブコウジ科）の目印です。'],
+      ['muninnezumimochi', 'ムニンネズミモチ', 'Ligustrum micranthum', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '小さな卵形〜楕円形の光沢葉が対生し、初夏に白い円錐花序、秋冬に黒紫色の楕円形果をつける。', '乾燥した岩場や尾根に多く、盆栽のような樹形になることもあります。'],
+      ['muninadeku', 'ムニンアデク', 'Syzygium cleyerifolium', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '山地照葉樹林' }, 'やや細長い革質葉が対生し、縁近くに側脈が集まる。多数の白い雄しべが放射状に広がる花をつける。', 'フトモモ科の固有高木で、新芽が美しい赤褐色を帯びます。'],
+      ['montenboku', 'モンテンボク', 'Hibiscus boninensis', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '乾性低木林' }, 'オオハマボウより葉が小さく厚手で、花弁の基部に暗紅色の斑が入る黄花をつける固有低木。', '「モンテン」は島での古称に由来します。'],
+      ['ogasawarakuchinashi', 'オガサワラクチナシ', 'Gardenia boninensis', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '光沢のある葉が対生し、強い芳香のある白い6弁花と、縦に稜（うね）のある橙色の果実をつける。', 'クチナシと同じく果実が熟しても口を開かない特徴があります。'],
+      ['ogasawaragumi', 'オガサワラグミ', 'Elaeagnus rotundata', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '葉裏や若枝に銀白色〜褐色の鱗状毛が密生してキラキラ光り、春に赤い楕円形のグミの実が熟す。', '葉裏をルーペで見ると星形の鱗片が密に並んでいます。'],
+      ['yuzurihawadan', 'ユズリハワダン', 'Crepidiastrum ameristophyllum', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '木本化したキク科（ワダンノキ属）の固有低木。枝先に厚い葉がロゼット状に集まり、秋に黄色い頭花をつける。', '草本であるキク科が海洋島で樹木へと進化した「島嶼木本化」の代表例です。'],
+      ['wadannoki', 'ワダンノキ', 'Crepidiastrum grandifolium', '固有種', 'wet_forest', { habit: 'shrub', arrangement: 'whorled', leafShape: 'broad', edge: 'toothed', habitat: '山地林縁・崖地' }, 'ユズリハワダンより葉が大きく縁に粗い鋸歯があり、秋〜冬に多数の黄色い頭花を散房状につける。', '小笠原のキク科木本化グループの中でも特に大形の葉を持ちます。'],
+      ['heranaren', 'ヘラナレン', 'Crepidiastrum linguifolium', '固有種', 'coastal', { habit: 'shrub', arrangement: 'whorled', leafShape: 'linear', edge: 'entire', habitat: '海岸崖地・乾性低木林' }, 'ヘラ状の細長く厚い無毛の葉が枝先に集まる固有低木。潮風の当たる崖地などに見られる。', '同じワダンノキ属でも生育環境によって葉の形が大きく分化しています。'],
+      ['ogasawaramokumao', 'オガサワラモクマオ', 'Pittosporum boninense', '固有種', 'dry_scrub', { habit: 'tree', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '乾性〜湿性林' }, '※トベラ科の固有高木（外来種のモクマオウとは別種）。厚い葉が枝先に集まり、果実が2裂して赤い粘着種子が出る。', '名前は外来種のモクマオウと紛らわしいですが、こちらは小笠原固有のトベラ科樹木です。'],
+      ['ootobera', 'オオトベラ', 'Pittosporum chichijimense', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '丸みを帯びた厚く大きな葉が枝先に集まり、果実が3〜4裂して粘り気のある赤い種子を見せる固有低木。', '小笠原のトベラ属は4種に分化しており、裂開する果実の片数や葉形で区別します。'],
+      ['kobatobera', 'コバトベラ', 'Pittosporum parvifolium', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '小さな倒卵形の葉が密に集まる固有低木。乾燥した尾根や岩場に適応している。', '小型の葉で水分の蒸散を抑える乾性適応型のトベラです。'],
+      ['muninkarasuzanshou', 'ムニンカラスザンショウ', 'Zanthoxylum arnottianum', '固有種', 'dry_scrub', { habit: 'tree', arrangement: 'alternate', leafShape: 'pinnate', edge: 'toothed', habitat: '乾性〜湿性林' }, '羽状複葉を持ち、葉を揉むと柑橘系の強い芳香がある固有高木。幹や枝にトゲがある個体も多い。', 'オガサワラカラスアゲハの食樹としても極めて重要な存在です。'],
+      ['akouzanshou', 'アコウザンショウ', 'Zanthoxylum ailanthoides var. inerme', '在来種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'pinnate', edge: 'toothed', habitat: '湿潤な山地林' }, '大きな羽状複葉を持ち、幹や枝にトゲがほとんどないカラスザンショウの変種。', 'こちらもオガサワラカラスアゲハの幼虫が利用します。'],
+      ['muninmochinoki', 'ムニンモチノキ', 'Ilex matanoana', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '山地照葉樹林' }, '厚く滑らかな楕円形葉が互生し、熟すと赤〜黒紫色になる丸い果実をつける固有高木。', '幹の樹皮が灰白色で滑らかなため、鳥黐（とりもち）の原料となるモチノキの仲間です。'],
+      ['ogasawarabiwa', 'オガサワラビワ', 'Neolitsea boninensis', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '山地照葉樹林' }, '長楕円形の葉の基部から3本の主脈が伸びる（3行脈）クスノキ科の固有高木。葉裏が白っぽい。', '若葉が垂れ下がり絹毛に覆われる姿が特徴的です。'],
+      ['kobugashi', 'コブガシ', 'Machilus kobu', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '山地照葉樹林' }, 'タブノキの仲間で、枝の節や幹にコブ状のふくらみができやすい固有高木。葉を揉むとクスノキ科特有の香り。', 'ムニンヒメツバキとともに湿潤林の高木層を構成します。'],
+      ['oobaenoki', 'オオバエノキ', 'Celtis boninensis', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '山地〜集落林縁' }, '3行脈が目立つ大形の葉を持ち、秋に橙色の小さな丸い果実をつける落葉〜半落葉高木。', '小笠原固有のチョウであるオガサワラシジミやヒメアカタテハ等とも関わりがあります。'],
+      ['tokiwainubiwa', 'トキワイヌビワ', 'Ficus boninsimae', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '乾性〜湿性林' }, '葉柄や枝を折ると白い乳液が出る。葉の表面がざらつき、枝先に小さなイチジク状の嚢果をつける固有低木。', 'ガジュマルと違い気根を垂らさず、葉の表面が紙やすりのようにざらつくのが目印です。'],
+      ['ooinubiwa', 'オオイヌビワ', 'Ficus septica', '在来種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '湿潤な谷筋・林縁' }, '大きく柔らかい葉が互生し、枝を折ると黄色〜乳白色の汁が出る。扁平な緑色の嚢果が茎に直接つく。', 'オガサワラオオコウモリの重要な食物の一つです。'],
+      ['ooyamaichijiku', 'オオヤマイチジク', 'Ficus iidaiana', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '湿潤な山地林' }, '母島などの湿潤林に生育する固有のイチジク属高木。非常に大きな楕円形葉と太い枝を持つ。', '小笠原のイチジク属の中で最も大型の葉をつけます。'],
+      ['muninfutomomo', 'ムニンフトモモ', 'Syzygium buxifolium', '在来種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '小さな倒卵形〜楕円形の厚い葉が密に対生し、初夏に白い雄しべが目立つ花、秋冬に黒紫色の実をつける。', '葉の縁に沿って細かな側脈が連なる（縁脈）のが特徴です。'],
+      ['muninyatsude', 'ムニンヤツデ', 'Fatsia oligocarpella', '固有種', 'wet_forest', { habit: 'shrub', arrangement: 'alternate', leafShape: 'palmate', edge: 'toothed', habitat: '湿潤な山地林' }, '手のひら状に大きく7〜9裂する葉を持つ固有低木。秋〜冬に球状の散形花序に白い小花をつける。', '本土のヤツデに似ますが、葉の切れ込みや花序のつき方が異なる固有種です。'],
+      ['ogasawaramokureishi', 'オガサワラモクレイシ', 'Drypetes integerrima', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '山地照葉樹林' }, '左右非対称になりやすい革質の楕円形葉が互生し、熟すと橙赤色になる楕円形の核果をつける固有高木。', '葉基部が少し歪む（左右不斉）のが見分けのポイントです。'],
+      ['muninaogiri', 'ムニンアオギリ', 'Firmiana boninensis', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'palmate', edge: 'entire', habitat: '山地林' }, '大きな浅く3〜5裂する葉と緑色の滑らかな幹を持ち、舟形の鞘が裂けて縁に種子がつく固有高木。', '冬に落葉し、緑色の幹がよく目立ちます。'],
+      ['muninhazenoki', 'ムニンハゼノキ', 'Toxicodendron succedaneum var. boninense', '固有変種', 'dry_scrub', { habit: 'tree', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '乾性〜湿性林' }, '奇数羽状複葉を持ち、紅葉期に鮮やかに赤く色づく。※ウルシ科のため樹液によるかぶれに注意。', '小笠原では珍しい鮮明な紅葉を見せる樹木のひとつです。'],
+      ['shimazakura', 'シマザクラ', 'Meliosma arnottiana var. oldhamii', '在来種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'pinnate', edge: 'toothed', habitat: '湿潤な山地林' }, '奇数羽状複葉を持ち、初夏に白い円錐花序を咲かせる落葉高木。花の様子からシマザクラと呼ばれる。', 'サクラ（バラ科）ではなくアワブキ科の樹木です。'],
+      ['shiragetennoume', 'シラゲテンノウメ', 'Osteomeles boninensis', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '乾性低木林・岩場' }, '小さな光沢のある羽状複葉が密生し、若枝や葉裏に白い毛がある。白い5弁のバラ科の花を咲かせる。', '岩場に這うように育つ姿が美しく、小笠原のバラ科固有低木です。'],
+      ['shimaisunoki', 'シマイスノキ', 'Distylium lepidotum', '固有種', 'dry_scrub', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '乾性〜湿性林' }, '革質の楕円形葉が互生し、若枝や葉裏に褐色の鱗状毛がある。虫こぶ（ひょんの実）ができることもある。', 'マンサク科の固有高木で、乾性低木林の重要な構成種です。'],
+      ['muninaoganpi', 'ムニンアオガンピ', 'Wikstroemia pseudoretusa', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '倒卵形で先が丸い葉が対生し、枝先に黄色い筒状の小花を束生させ、赤い卵形の果実をつける固有低木。', 'ジンチョウゲ科の仲間で、樹皮の繊維が非常に丈夫です。'],
+      ['munintsutsuji', 'ムニンツツジ', 'Rhododendron boninense', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '枝先に革質の葉が集まり、春に大輪の純白の漏斗状花を咲かせる希少な固有ツツジ。', '絶滅危惧種のため、自生地では歩道から外れず遠くから静かに見守りましょう。'],
+      ['muninnobotan', 'ムニンノボタン', 'Melastoma tetramerum', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '3〜5本の明瞭な並行主脈が走る葉が対生し、4弁の淡紅紫色〜白色の花を咲かせる希少な固有低木。', '花弁が4枚（本土のノボタンは5枚）である点が大きな特徴です。'],
+      ['shimagiyokushinka', 'シマギョクシンカ', 'Tarenna subsessilis', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, '光沢のある葉が対生し、初夏に白い5弁の小花を多数つけ、熟すと黒くなる丸い果実をつける固有低木。', '乾燥すると葉が黒っぽく変色する性質があります。'],
+      ['muninhisakaki', 'ムニンヒサカキ', 'Eurya boninensis', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '乾性低木林' }, '2列に並ぶ革質の葉に細かな鋸歯があり、葉腋に小さな壺状の花と黒紫色の丸い実をつける固有低木。', '本土のヒサカキより葉が大きく厚い傾向があります。'],
+      ['nagabakibushi', 'ナガバキブシ', 'Stachyurus macrocarpus', '固有種', 'wet_forest', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '山地林縁' }, '細長い葉に鋭い鋸歯があり、早春に葉腋から垂れ下がる穂に淡黄色の鐘形花を連ねる固有低木。', '花序が垂れ下がる様子が風情のある固有低木です。'],
+      ['muninhakoneutsugi', 'ムニンハコネウツギ', 'Weigela boninensis', '固有種', 'wet_forest', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '山地林縁' }, '対生する葉に鋸歯があり、春に白から淡紅色へと色が変わる漏斗状の花を咲かせる固有低木。', '海洋島で独自に進化したスイカズラ科の美麗種です。'],
+      ['kusatobera', 'クサトベラ', 'Scaevola taccada', '在来種', 'coastal', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '海岸砂浜・岩場' }, '多肉質で光沢のある大きな倒卵形葉が密生し、花冠が片側だけ5裂した扇形の白花と白い果実をつける。', '花びらが半分ちぎれたような独特の扇形をしているのがクサトベラ科の最大の特徴です。'],
+      ['monpanoki', 'モンパノキ', 'Heliotropium foertherianum', '在来種', 'coastal', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '海岸砂浜・岩場' }, '葉全体に銀白色のビロード状の細毛が密生し、サソリの尾のように巻いた花序に白い小花をつける。', '手触りが紋羽（もんぱ）織のように柔らかいことが名前の由来です。'],
+      ['hamagou', 'ハマゴウ', 'Vitex rotundifolia', '在来種', 'coastal', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '海岸砂浜' }, '砂浜を這うように伸びる低木。丸みのある葉が対生し葉裏は白く、揉むと爽やかな香り。夏に青紫色の花。', '果実は漢方（蔓荊子）としても知られ、香り高い海岸植物です。'],
+      ['mizuganpi', 'ミズガンピ', 'Pemphis acidula', '在来種', 'coastal', { habit: 'shrub', arrangement: 'opposite', leafShape: 'linear', edge: 'entire', habitat: '海岸隆起サンゴ礁・岩場' }, '波しぶきのかかる海岸の岩場に生育する低木。小さく多肉質な葉が対生し、白い6弁花をつける。', '塩分に極めて強く、岩の隙間に根を張ります。'],
+      ['sharinbai', 'シャリンバイ（タチテンノウメ）', 'Rhaphiolepis indica var. umbellata', '在来種', 'coastal', { habit: 'shrub', arrangement: 'whorled', leafShape: 'broad', edge: 'toothed', habitat: '海岸〜乾性低木林' }, '厚い革質の葉が枝先に輪生状に集まり、春に白い5弁花、秋に黒紫色の丸い実をつける。', '葉が車輪のように集まり、花が梅に似ることが名前の由来です。'],
+      ['isofuji', 'イソフジ', 'Sophora tomentosa', '在来種', 'coastal', { habit: 'shrub', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '海岸砂浜・草地' }, '銀白色の毛を密生した奇数羽状複葉を持ち、黄色い蝶形花と数珠のようにくびれた豆果をつける。', '種子の間で深くくびれる数珠状の豆果が印象的です。'],
+      ['ogasawaraguwa', 'オガサワラグワ', 'Morus boninensis', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '湿潤な山地林' }, '大きく光沢のある無毛の葉と長い尾状の葉先を持つ固有高木。外来種シマグワとの交雑が深刻な課題。', '材が美しく極めて良質なため、明治以降に伐採され数が激減した希少固有高木です。'],
+      ['maruhachi', 'マルハチ', 'Cyathea mertensiana', '固有種', 'wet_forest', { habit: 'fern', arrangement: 'whorled', leafShape: 'pinnate', edge: 'toothed', habitat: '湿潤な山地林' }, '幹に丸い葉柄の脱落痕（逆さ「八」の字模様）が規則正しく並ぶ大型の木性シダ。幹の頂部に鱗片が密生。', '幹の丸の中に逆さ「八」の字が見える模様から「丸八（マルハチ）」と名付けられました。'],
+      ['mehego', 'メヘゴ', 'Cyathea ogurae', '固有種', 'wet_forest', { habit: 'fern', arrangement: 'whorled', leafShape: 'pinnate', edge: 'toothed', habitat: '湿潤な山地林' }, 'マルハチより幹が細く、葉柄の基部が幹に少し残ってトゲ状になり、脱落痕が丸八模様にならない固有木性シダ。', 'マルハチと混生することが多く、幹肌の模様（丸八痕の有無）で見分けます。'],
+      ['hego', 'ヘゴ', 'Cyathea spinulosa', '在来種', 'wet_forest', { habit: 'fern', arrangement: 'whorled', leafShape: 'pinnate', edge: 'toothed', habitat: '湿潤な谷筋' }, '葉柄の基部に黒褐色の鋭いトゲがあり、枯れた葉柄の基部が幹に残る木性シダ。', 'マルハチ・メヘゴと並ぶ小笠原の3大木性シダのひとつです。'],
+      ['muninkobugashi', 'ムニンイヌグス', 'Machilus boninensis', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '山地照葉樹林' }, '細長い革質葉が枝先に集まり、葉裏が帯白色を帯びるクスノキ科の固有高木。', 'コブガシに似ますが葉がより細長く、幹にコブができにくい点で区別します。'],
+      ['ogasawarahagi', 'オガサワラハギ', 'Lespedeza boninensis', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '乾性低木林' }, '3出複葉を持つマメ科の固有低木。枝先に紅紫色の蝶形花を総状につける。', '乾燥した尾根や岩場に生育する固有のハギです。'],
+      ['muninmitsubautsugi', 'ムニンハナイカダ', 'Helwingia japonica var. liukiuensis', '在来種', 'wet_forest', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '湿潤な山地林' }, '葉の表面の中央脈上に直接小さな花や黒色の果実が乗るユニークな低木。', '葉を筏（いかだ）に見立てて花や実が乗る姿からハナイカダと呼ばれます。'],
+      ['shimakuroki', 'シマクロキ', 'Symplocos kawakamii', '固有種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '山地照葉樹林' }, '黒褐色の樹皮と、乾くと黄緑色を帯びる革質の葉を持つハイノキ科の固有高木。', '枝先に白い小花を密につけ、楕円形の黒紫色の果実が熟します。'],
+      ['muninashibi', 'ムニンシャシャンボ', 'Vaccinium boninense', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '乾性低木林' }, '小さな革質の葉に細かな鋸歯があり、白い壺形の小花と、熟すと黒紫色で甘酸っぱい実をつける固有低木。', 'ブルーベリーと同じスノキ属の固有種です。'],
+      ['himetsubaki_sp', 'ヒメフトモモ', 'Syzygium cleyerifolium var.', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '乾性低木林' }, 'ムニンフトモモよりさらに葉が小さく、乾性低木林の岩場に矮生して生育する。', '風衝環境に適応して葉が小型化しています。'],
+      ['muninkuroganemochi', 'ムニンイヌツゲ', 'Ilex mertensii', '固有種', 'dry_scrub', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '乾性低木林' }, '小さな光沢のある倒卵形葉が密生し、熟すと光沢のある黒色の丸い果実をつける固有低木。', 'ムニンモチノキより葉がずっと小さく、乾性低木林に多い種です。'],
+
+      // --- つる植物・林床草本・ラン・スゲ・イネ・シダ ---
+      ['tsuruadan', 'ツルアダン', 'Freycinetia boninensis', '固有種', 'wet_forest', { habit: 'vine', arrangement: 'whorled', leafShape: 'linear', edge: 'spiny', habitat: '湿潤な山地林' }, '気根を出して樹幹を這い登るタコノキ科のつる植物。細い剣状葉が螺旋状につき、橙赤色の苞に包まれた花序。', '湿潤林の樹幹に絡みつく姿は亜熱帯の森ならではの景観です。'],
+      ['ooshiratamakazura', 'オオシラタマカズラ', 'Psychotria serpens', '在来種', 'wet_forest', { habit: 'vine', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '山地林' }, '気根で岩や樹幹を這い登る常緑つる木本。厚い楕円形葉が対生し、秋に真珠のような白い果実をつける。', '白い果実が「白玉」のように美しいことから名付けられました。'],
+      ['muninkazura', 'ムニンカズラ', 'Clematis boninensis', '固有種', 'dry_scrub', { habit: 'vine', arrangement: 'opposite', leafShape: 'pinnate', edge: 'entire', habitat: '林縁・乾性低木林' }, '葉柄が他の枝に巻き付いて登るセンニンソウ属の固有つる植物。白い4枚の萼片が花弁のように開く。', '果実には銀白色の羽毛状の長い花柱が残ります。'],
+      ['gunbaihirugao', 'グンバイヒルガオ', 'Ipomoea pes-caprae', '在来種', 'coastal', { habit: 'vine', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '海岸砂浜' }, '砂浜を長く這う海浜植物。先端が凹んだ軍配形の厚い葉と、朝に開く紅紫色の漏斗形の花をつける。', '海流で種子が運ばれ、世界中の熱帯・亜熱帯の砂浜に分布しています。'],
+      ['hamanatamame', 'ハマナタマメ', 'Canavalia rosea', '在来種', 'coastal', { habit: 'vine', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '海岸砂浜・草地' }, '丸みのある3出複葉を持つ海浜のつる性マメ科植物。紅紫色の蝶形花と大きな膨らんだ豆果をつける。', 'グンバイヒルガオと並んで砂浜を覆う代表的な海浜つる植物です。'],
+      ['shimakuwazuimo', 'シマクワズイモ', 'Alocasia odora', '在来種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '湿潤な谷筋・林床' }, '非常に大きなハート〜矢じり形の葉と太い茎を持つサトイモ科の大型草本。※全草にシュウ酸カルシウムを含み有毒。', '傘のように大きな葉が湿潤な谷筋の林床を彩ります。'],
+      ['shimagoshou', 'シマゴショウ', 'Peperomia boninsimensis', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '湿潤な林床・岩上' }, '多肉質で艶のある葉が対生〜輪生するコショウ科の固有草本。細長い緑白色の棒状花穂を立てる。', '湿潤林の岩や倒木の上に群生することがあります。'],
+      ['taiyoufuutoukazura', 'タイヨウフウトウカズラ', 'Piper postelsianum', '固有種', 'wet_forest', { habit: 'vine', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '湿潤な山地林' }, '節が膨らんだつる性のコショウ科固有種。大きな心円形〜卵形葉と、垂れ下がる細長い穂状花序を持つ。', '湿度の高い山地林の林床や樹幹を這い上がります。'],
+      ['oohamaomoto', 'オオハマオモト（ハマユウ）', 'Crinum asiaticum', '在来種', 'coastal', { habit: 'herb', arrangement: 'whorled', leafShape: 'linear', edge: 'entire', habitat: '海岸砂浜・草地' }, '太い偽茎から肉厚で幅広い帯状の葉を四方に広げ、夏に香りのある白い6弁花を傘状につける大型草本。', '種子はコルク質で軽く、海水に浮いて海流散布されます。'],
+      ['shimakumatakeran', 'シマクマタケラン', 'Alpinia boninsimensis', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '山地林床' }, 'ショウガ科の固有大型草本。細長い葉を2列に互生し、初夏に白地に紅紫色の模様が入る花と朱赤色の果実をつける。', '葉を揉むとショウガ科特有の爽やかな芳香がします。'],
+      ['shimakikyouran', 'シマキキョウラン', 'Dianella ensifolia', '在来種', 'dry_scrub', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '乾性低木林・草地' }, '剣状の硬い葉が扇状に重なり、初夏に青紫色の6弁花と光沢のある瑠璃色の果実をつける。', '瑠璃色の美しい実が林縁でよく目を引きます。'],
+      ['ogasawarashikouran', 'オガサワラシコウラン', 'Bulbophyllum boninense', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '山地林の樹上・岩上' }, '樹幹や岩に着生する固有のラン。小さな卵形の偽球茎（バルブ）を連ね、1枚の厚い葉と淡黄褐色の花をつける。', '湿潤な雲霧林の樹皮上に着生する愛らしい着生ランです。'],
+      ['muninkayaran', 'ムニンカヤラン', 'Thrixspermum boninense', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '山地林の樹枝' }, '木の枝に根を張って着生する小型の固有ラン。2列に並ぶ肉厚な葉と淡黄色の花をつける。', '空気中の霧から水分を吸収して生きる着生ランです。'],
+      ['asahiebine', 'アサヒエビネ', 'Calanthe hattorii', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '湿潤な山地林床' }, '縦ひだのある大きな楕円形葉を数枚広げ、秋〜冬に淡紅紫色〜白色の気品ある花を穂状につける固有地生ラン。', '小笠原の代表的な希少地生ランのひとつです。'],
+      ['hoshitsururan', 'ホシツルラン', 'Calanthe hoshii', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '湿潤な山地林床' }, 'ツルランに似るが花茎や子房に毛が少なく、白色〜淡黄色の花を密につける固有地生ラン。', '発見者の星氏にちなんで命名された固有種です。'],
+      ['tsururan', 'ツルラン', 'Calanthe triplicata', '在来種', 'wet_forest', { habit: 'herb', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '湿潤な山地林床' }, '大きな縦ひだのある葉を持ち、夏に純白の花を多数総状につける大型の地生ラン。', '花は傷つくと青黒く変色する性質があります。'],
+      ['muninshusuran', 'ムニンシュスラン', 'Goodyera boninensis', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '湿潤な山地林床' }, '暗緑色の葉に美しい網目模様（または白斑）が入り、秋に淡紅白色の小花を穂状につける固有ラン。', 'ビロード状の葉の質感が特徴的な林床のランです。'],
+      ['muninbouran', 'ムニンボウラン', 'Luisia boninensis', '固有種', 'dry_scrub', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '岩場・樹上' }, '棒状（円柱形）の細長い多肉質葉を持つ固有の着生ラン。乾燥した岩場や樹幹にも耐える。', '葉が棒状で水分を蓄えられるため乾燥環境にも適応しています。'],
+      ['shimahozakiran', 'シマホザキラン', 'Malaxis boninensis', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '湿潤な山地林床' }, '薄く艶のある葉を数枚つけ、直立した花茎に多数の淡黄緑色〜帯紫色の小花を穂状につける固有ラン。', '母島などの湿潤林床に見られる繊細なランです。'],
+      ['hahajimahozakiran', 'ハハジマホザキラン', 'Malaxis hahajimensis', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '母島の湿潤林床' }, '母島固有の小型地生ラン。シマホザキランよりさらに小型で唇弁の形が異なる。', '名前にも母島の名を冠する希少な固有種です。'],
+      ['shimatsuresagi', 'シマツレサギ', 'Platanthera boninensis', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '山地草地・林縁' }, '細長い葉をつけ、淡緑色の細長い距（きょ）を持つ花を穂状に咲かせる固有の地生ラン。', '夜間に蛾などが訪花して受粉すると考えられています。'],
+      ['muninyatsushiroran', 'ムニンヤツシロラン', 'Gastrodia boninensis', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '湿潤な山地林床' }, '緑色の葉を持たず菌類に栄養を依存する菌従属栄養植物（腐生ラン）。開花時のみ茶褐色の花茎を地上に出す。', '普段は地下で菌根菌と共生して暮らす神秘的なランです。'],
+      ['munintaitogome', 'ムニンタイトゴメ', 'Sedum boninense', '固有種', 'coastal', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '海岸岩場' }, '米粒のような小さな多肉質葉を密につけ、海岸の岩場にマット状に広がるベンケイソウ科の固有草本。', '初夏に星形の黄色い小花を咲かせます。'],
+      ['terihanishikisou', 'テリハニシキソウ', 'Euphorbia sparrmannii', '在来種', 'coastal', { habit: 'herb', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '海岸岩場・砂地' }, '海岸の岩場や砂地に這う小型の多年草。光沢のある小さな楕円形葉が対生し、茎を折ると白い乳液が出る。', '塩風に耐える海浜の小型草本です。'],
+      ['sekimonuraisou', 'セキモンウライソウ', 'Procris boninensis', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '石灰岩地・湿潤林' }, '多肉質でやや非対称の葉を持つイラクサ科（刺毛なし）の固有草本。石灰岩の岩場や湿潤林床に生育。', '名前の「セキモン」は父島の石門山（石灰岩地帯）に由来します。'],
+      ['muninkarasuuri', 'ムニンカラスウリ', 'Trichosanthes boninensis', '固有種', 'wet_forest', { habit: 'vine', arrangement: 'alternate', leafShape: 'palmate', edge: 'toothed', habitat: '山地林縁' }, '巻きひげで登るウリ科の固有つる草本。夜にレース状の白い花を咲かせ、熟すと橙赤色の楕円形果をつける。', '夜間活動するスズメガ類が花粉を運びます。'],
+      ['shimakakosou', 'シマカコソウ', 'Ajuga boninsimae', '固有種', 'dry_scrub', { habit: 'herb', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '乾性低木林・岩場' }, '地面を這うシソ科の固有草本。対生する葉と、春に淡紫色〜白色の唇形花を穂状につける。', '岩場の隙間に根を張る可憐な固有草本です。'],
+      ['munintatsunamisou', 'ムニンタツナミソウ', 'Scutellaria longituba', '固有種', 'wet_forest', { habit: 'herb', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '山地林縁・岩場' }, '対生する葉を持ち、細長い筒状の淡紅紫色〜白色の唇形花を咲かせるシソ科の固有草本。', '花筒が長いのは特定の訪花昆虫への適応と考えられています。'],
+      ['ogasawaraazami', 'オガサワラアザミ', 'Cirsium boninense', '固有種', 'coastal', { habit: 'herb', arrangement: 'alternate', leafShape: 'pinnate', edge: 'spiny', habitat: '海岸草地・岩場' }, 'トゲのある羽状に裂けた葉を持ち、紅紫色の頭花を咲かせるキク科の固有草本。', '海岸の風衝草地に見られる固有のアザミです。'],
+      ['koheranaren', 'コヘラナレン', 'Crepidiastrum platyphyllum', '固有種', 'coastal', { habit: 'herb', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '海岸崖地' }, '海岸の崖地にロゼット状に葉を広げるキク科の固有草本。秋に黄色い頭花をつける。', 'ヘラナレンより草本的で葉幅が広い特徴があります。'],
+      ['tsuruwadan', 'ツルワダン', 'Lactuca ogasawarensis', '固有種', 'wet_forest', { habit: 'vine', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '山地林縁' }, 'つる状に伸びる珍しいキク科の固有植物。茎を傷つけると白い乳液が出、黄色い頭花をつける。', '世界で唯一のつる性アキノノゲシ属ともいわれる希少固有種です。'],
+      ['ryuubintaimodoki', 'リュウビンタイモドキ', 'Angiopteris boninensis', '固有種', 'wet_forest', { habit: 'fern', arrangement: 'whorled', leafShape: 'pinnate', edge: 'toothed', habitat: '湿潤な山地林床' }, '根茎から2〜3mにもなる巨大な2回羽状複葉を広げる大型シダ。葉柄基部に一対の耳状托葉がある。', '湿潤な谷筋で圧倒的な存在感を放つ固有大型シダです。'],
+      ['ootaniwatari', 'オオタニワタリ', 'Asplenium antiquum', '在来種', 'wet_forest', { habit: 'fern', arrangement: 'whorled', leafShape: 'linear', edge: 'entire', habitat: '樹幹・岩上・林床' }, '鳥の巣のように放射状に大きな剣状の単葉を広げるシダ。葉裏の主脈から斜めに線状の胞子嚢群が並ぶ。', '樹幹に着生して落ち葉を受け止め、養分として利用します。'],
+      ['himetaniwatari', 'ヒメタニワタリ', 'Asplenium ikenoi', '固有種', 'wet_forest', { habit: 'fern', arrangement: 'whorled', leafShape: 'linear', edge: 'entire', habitat: '石灰岩上・湿潤林' }, 'オオタニワタリよりずっと小型で葉幅が狭い固有シダ。石灰岩の岩壁などに着生する。', '小型で繊細な姿が魅力の固有シダです。'],
+      ['ogasawarahachijoushida', 'オガサワラハチジョウシダ', 'Pteris boninensis', '固有種', 'wet_forest', { habit: 'fern', arrangement: 'whorled', leafShape: 'pinnate', edge: 'entire', habitat: '山地林床' }, '鳥の足指のように羽片が分かれる固有のイノモトソウ属シダ。葉の縁に沿って胞子嚢群がつく。', '林床のやや明るい斜面に生育します。'],
+      ['shimakujaku', 'シマクジャク', 'Adiantum ogasawarense', '固有種', 'wet_forest', { habit: 'fern', arrangement: 'alternate', leafShape: 'pinnate', edge: 'toothed', habitat: '湿潤な岩壁・林床' }, '黒く艶のある細い軸に扇形の小葉が並び、孔雀の羽のように広がる固有のホウライシダ属シダ。', '水の滴る岩場などに生える優美なシダです。'],
+      ['koshida', 'コシダ', 'Dicranopteris linearis', '在来種', 'dry_scrub', { habit: 'fern', arrangement: 'opposite', leafShape: 'pinnate', edge: 'entire', habitat: '明るい林縁・尾根' }, '葉軸が二又に何度も分岐して茂みをつくるシダ。葉裏は白っぽく、日当たりのよい尾根や林縁に群生。', '乾燥した明るい斜面に純群落をつくりやすいシダです。'],
+      ['urajiro', 'ウラジロ', 'Diplopterygium glaucum', '在来種', 'wet_forest', { habit: 'fern', arrangement: 'opposite', leafShape: 'pinnate', edge: 'entire', habitat: '山地林縁' }, '二又に分かれた大きな羽状葉を持ち、その名の通り葉の裏面が真っ白になる大型シダ。', 'お正月の飾りでもおなじみのシダが小笠原にも自生しています。'],
+      ['uminosachisuge', 'ウミノサチスゲ', 'Carex boninensis', '固有種', 'coastal', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '海岸草地・岩場' }, '海岸の岩場や草地に株立ちになる固有のスゲ属植物。硬く細長い葉と穂状の花序を持つ。', '小笠原には約10種の固有スゲ属が分化しています。'],
+      ['shimaisosuge', 'シマイソスゲ', 'Carex boottiana', '在来種', 'coastal', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '海岸岩場・砂地' }, '海岸の岩場や砂地に生育する丈夫なスゲ属。潮風を直接受ける環境にも強い。', '海浜の植生を支える単子葉草本です。'],
+      ['ogasawarasusuki', 'オガサワラススキ', 'Miscanthus boninensis', '固有種', 'coastal', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '海岸草地・風衝地' }, '背丈が低めで葉が硬く、海岸や尾根の風衝草地に生育する固有のススキ。秋に銀褐色の花穂を出す。', '強風環境に適応して背丈がコンパクトになっています。'],
+      ['hachijoususuki', 'ハチジョウススキ', 'Miscanthus condensatus', '在来種', 'coastal', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '海岸・明るい草地' }, 'オガサワラススキより大型で葉幅が広く、海岸から集落周辺の明るい草地に広く生育する。', '伊豆諸島から小笠原にかけて分布する大型の海浜性ススキです。'],
+
+      // --- 外来種（野生化・問題種） ---
+      ['shimagawa', 'シマグワ（外来クワ）', 'Morus australis', '外来種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '集落・二次林・林縁' }, '葉に切れ込みが入る個体が多く、葉面がややざらつき葉柄が短い外来クワ。固有種オガサワラグワと交雑する。', '明治期に養蚕目的で導入され野生化。オガサワラグワ保全上の最大の脅威となっています。'],
+      ['kouzakuguwa', 'オガサワラグワ×シマグワ（交雑クワ）', 'Morus boninensis × M. australis', '外来種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '二次林・林縁' }, 'オガサワラグワとシマグワの中間的な特徴（やや光沢があるが切れ込みや毛が混じる等）を示す交雑個体群。', '遺伝子汚染を防ぐため、識別と管理が進められています。'],
+      ['akagi', 'アカギ', 'Bischofia javanica', '外来種', 'wet_forest', { habit: 'tree', arrangement: 'alternate', leafShape: 'pinnate', edge: 'toothed', habitat: '湿潤な山地林・二次林' }, '3枚1組の大きな小葉（3出複葉）と鈍い鋸歯を持つ外来高木。内樹皮が赤く、湿潤林を暗く覆い尽くす。', '明治期に薪炭材・緑化樹として持ち込まれ、小笠原の森林生態系に最も深刻な影響を与えている侵略的外来種です。'],
+      ['ginnemu', 'ギンネム', 'Leucaena leucocephala', '外来種', 'settlement', { habit: 'shrub', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '集落・裸地・乾性林縁' }, '細かな2回羽状複葉と白いポンポン状の頭花、房状に垂れ下がる平たい褐色の豆果を持つ外来低木〜小高木。', '土壌改良・飼料用に導入されましたが、強い繁殖力で在来植生を駆逐します。'],
+      ['mokumaou', 'モクマオウ（トクサバモクマオウ）', 'Casuarina equisetifolia', '外来種', 'dry_scrub', { habit: 'tree', arrangement: 'whorled', leafShape: 'linear', edge: 'entire', habitat: '海岸・乾性低木林縁' }, 'マツ葉のような緑色の節のある小枝が垂れ下がり、小さな木質球果をつける外来高木。落ち葉が林床を厚く覆う。', '防風林として植えられましたが、厚い落枝層（リター）が他種の発芽を阻害します。'],
+      ['soushiju', 'ソウシジュ', 'Acacia confusa', '外来種', 'dry_scrub', { habit: 'tree', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '二次林・乾性林縁' }, '三日月形に湾曲した細長い葉（仮葉）に並行脈が走り、春に黄色い球状の小花を多数咲かせる外来高木。', 'マメ科ですが成木では葉柄が平たくなった「仮葉」をつけます。'],
+      ['gajumaru', 'ガジュマル', 'Ficus microcarpa', '外来種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・二次林・岩場' }, '枝から無数のひげ状の気根を垂らし、厚く光沢のある楕円形葉を持つ常緑高木。折ると白い乳液が出る。', '小笠原では戦前・戦後に防風林や街路樹として植えられ野生化した国内外来種とされています。'],
+      ['kibanjirou', 'キバンジロウ（テリハバンジロウ）', 'Psidium cattleyanum', '外来種', 'wet_forest', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '湿潤林・林縁' }, '厚く強い光沢のある倒卵形葉が対生し、樹皮が滑らかに剥がれる。黄色または赤紫色の球形果をつける外来低木。', '鳥やネズミに果実が食べられて湿潤林内へ急速に広がる侵略的外来種です。'],
+      ['rantana', 'ランタナ（シチヘンゲ）', 'Lantana camara', '外来種', 'settlement', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '集落・道路脇・林縁' }, 'ざらつく対生葉と四角い茎（小さなトゲあり）を持ち、咲き進むと黄・橙・紅へと花色が変わる散形花序をつける。', '観賞用から野生化し、世界の侵略的外来種ワースト100にも挙げられる低木です。'],
+      ['nanyouaburagiri', 'ナンヨウアブラギリ', 'Jatropha curcas', '外来種', 'settlement', { habit: 'shrub', arrangement: 'alternate', leafShape: 'palmate', edge: 'entire', habitat: '集落・二次林' }, '浅く3〜5裂する大きな葉と太く柔らかい枝を持ち、乳液が出る。※種子に強い毒性（クルシン）があり誤食厳禁。', '戦前に油料作物として栽培されたものが集落周辺に残っています。'],
+      ['amerikahamaguruma', 'アメリカハマグルマ（ウェデリア）', 'Sphagneticola trilobata', '外来種', 'settlement', { habit: 'herb', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '道路脇・草地・海岸縁' }, '地面を密に這う外来多年草。光沢のある3浅裂〜鋸歯葉が対生し、一年中鮮やかな黄色い頭花を咲かせる。', '被覆力が非常に強く、在来の海浜植物や林床草本を覆い尽くすため注意が必要です。'],
+      ['tsuruhiyodori', 'ツルヒヨドリ（ミカニア）', 'Mikania micrantha', '外来種', 'wet_forest', { habit: 'vine', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '林縁・湿潤林' }, 'ハート形の対生葉を持ち、樹木の上に覆いかぶさって白い小花を大量につける極めて成長の早い外来つる草本。', '「マイル・ア・ミニット（1分に1マイル伸びる）」の異名を持つ要注意外来種です。'],
+      ['gettou', 'ゲットウ（月桃）', 'Alpinia zerumbet', '外来種', 'settlement', { habit: 'herb', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '集落・湿潤林縁' }, '大型のショウガ科多年草。垂れ下がる花序に白い蕾（先端が紅色）と黄色に赤斑の花をつけ、葉に強い芳香がある。', '沖縄ではサンニンとして親しまれますが、小笠原では野生化して林縁に広がっています。'],
+      ['seirounbenkei', 'セイロンベンケイ（トウロウソウ）', 'Kalanchoe pinnata', '外来種', 'settlement', { habit: 'herb', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '集落・乾燥岩場・林縁' }, '肉厚で多肉質の葉を持ち、葉の縁のくぼみから小さな芽（不定芽）を出して増える。提灯のような垂れ下がる花。', 'ちぎれた葉の縁からも新しい株が次々と芽吹く強い繁殖力を持ちます。'],
+      ['ougonkazura', 'オウゴンカズラ（ポトス）', 'Epipremnum aureum', '外来種', 'settlement', { habit: 'vine', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・二次林樹幹' }, '観葉植物のポトスが野生化したもの。樹幹を登ると葉が50cm以上に巨大化し、深い切れ込みが入る。', '室内観葉植物の時とは別人のように巨大な葉に変化します。'],
+      ['sendangusa', 'シロノセンダングサ（コセンダングサ）', 'Bidens pilosa', '外来種', 'settlement', { habit: 'herb', arrangement: 'opposite', leafShape: 'pinnate', edge: 'toothed', habitat: '道路脇・草地' }, '道路脇や空き地に多いキク科一年草。細長い黒色の痩果の先端に逆刺があり、衣服や靴下に強く付着する。', '山に入る前に靴下やズボンについた「ひっつき虫」を落とすことが外来種拡散防止になります。'],
+
+      // --- 集落・庭先・公園の園芸種・果樹・街路樹（固有種以外も幅広くカバー） ---
+      ['hibiscus_garden', 'ハイビスカス（ブッソウゲ）', 'Hibiscus rosa-sinensis', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'toothed', habitat: '集落・庭先・公園' }, '集落や庭先で広く植栽される熱帯花木。光沢のある卵形鋸歯葉と、長く突き出た雄しべ筒を持つ大輪の花（赤・黄・桃など）。', '野生のオオハマボウやモンテンボクと違い、主に集落や宿の庭先に植えられています。'],
+      ['plumeria', 'プルメリア（インドソケイ）', 'Plumeria rubra', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先・街路' }, '太く多肉質の枝先に大きな長楕円形葉が集まり、甘い芳香のある5弁花（白・黄・桃）を咲かせる。折ると白い乳液が出る。', 'レイ（首飾り）の花として有名な熱帯花木で、集落周辺でよく見られます。'],
+      ['bougainvillea', 'ブーゲンビレア（イカダカズラ）', 'Bougainvillea spectabilis', '園芸種', 'settlement', { habit: 'vine', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先・フェンス' }, 'トゲのあるつる性花木。鮮やかな紅紫色・橙色・白色に色づくのは花びらではなく3枚の「苞（ほう）」で、中に小さな白い筒状花がある。', '小笠原の強い日差しを受けて集落の庭先で一年中鮮やかに咲きます。'],
+      ['allamanda', 'アラマンダ（アリアケカズラ）', 'Allamanda cathartica', '園芸種', 'settlement', { habit: 'vine', arrangement: 'whorled', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先・垣根' }, '光沢のある葉が3〜4枚輪生し、鮮やかな黄色の大きなラッパ状の花を咲かせるキョウチクトウ科のつる性花木。', '輪生する葉は固有種のヤロードに少し似ていますが、大輪の黄色いラッパ花で見分けられます。'],
+      ['hououboku', 'ホウオウボク（鳳凰木）', 'Delonix regia', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '集落・公園・街路' }, '傘状に広がる樹冠と非常に細かな2回羽状複葉を持ち、夏に燃えるような朱赤色の5弁花と巨大な剣状の豆果をつける。', '世界三大花木のひとつで、大村地区や公園周辺で夏に鮮烈な花を咲かせます。'],
+      ['kaenju', 'カエンボク（火焔木）', 'Spathodea campanulata', '園芸種', 'settlement', { habit: 'tree', arrangement: 'opposite', leafShape: 'pinnate', edge: 'entire', habitat: '集落・公園' }, '奇数羽状複葉が対生し、枝先にチューリップ状の鮮やかな朱赤色〜橙色の花を房状に咲かせるノウゼンカズラ科高木。', '世界三大花木のひとつ。蕾の中に水を含んでおり、英語ではアフリカン・チューリップ・ツリーと呼ばれます。'],
+      ['jakaranda', 'ジャカランダ', 'Jacaranda mimosifolia', '園芸種', 'settlement', { habit: 'tree', arrangement: 'opposite', leafShape: 'pinnate', edge: 'entire', habitat: '集落・公園' }, 'シダのように細かな2回羽状複葉が対生し、初夏に青紫色の筒状花を房状に咲かせる世界三大花木のひとつ。', '小笠原では春〜初夏に爽やかな青紫色の花が見られます。'],
+      ['kokoyashi', 'ココヤシ', 'Cocos nucifera', '園芸種', 'coastal', { habit: 'palm', arrangement: 'whorled', leafShape: 'pinnate', edge: 'entire', habitat: '海岸公園・集落' }, '緩やかに湾曲した幹と大きな羽状複葉、そして誰もが知る巨大なヤシの実（核果）をつける熱帯代表ヤシ。', 'オガサワラビロウ（扇状の掌状葉）とは葉の形がまったく異なる羽状複葉です。'],
+      ['kanaryashi', 'カナリーヤシ（フェニックス）', 'Phoenix canariensis', '園芸種', 'settlement', { habit: 'palm', arrangement: 'whorled', leafShape: 'pinnate', edge: 'spiny', habitat: '集落・街路・公園' }, '太い幹と羽状複葉を持ち、葉柄の基部近くの小葉が鋭いトゲに変化している植栽ヤシ。', '公園や道路沿いの植栽としてよく見られます。'],
+      ['papaya', 'パパイヤ', 'Carica papaya', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'palmate', edge: 'toothed', habitat: '集落・畑・庭先' }, '直立した緑色の太い茎（木質化が弱い）の頂部に長い柄の掌状深裂葉をつけ、幹に直接大きな果実がぶら下がる。', '小笠原では熟したフルーツとしてだけでなく、青い実を炒め物や漬物にする食文化があります。'],
+      ['banana', 'バナナ（ミバショウ）', 'Musa × paradisiaca', '園芸種', 'settlement', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・畑・庭先' }, '葉鞘が重なり合った偽茎と非常に大きな長楕円形葉（風で羽状に裂けやすい）を持ち、島バナナ等を実らせる大型草本。', '小笠原産の小ぶりで濃厚な「島バナナ」は島の名産品です。'],
+      ['mango', 'マンゴー', 'Mangifera indica', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '集落・果樹園・庭先' }, '細長い革質の披針形葉が枝先に集まり、新葉が美しい赤紫色〜銅色を帯びるウルシ科の果樹。', '小笠原の温暖な気候を活かして栽培される代表的なトロピカルフルーツです。'],
+      ['passionfruit', 'パッションフルーツ（クダモノトケイソウ）', 'Passiflora edulis', '園芸種', 'settlement', { habit: 'vine', arrangement: 'alternate', leafShape: 'palmate', edge: 'toothed', habitat: '集落・畑棚・庭先' }, '3深裂する光沢葉と巻きひげを持ち、時計の文字盤のような複雑な花と、熟すと赤紫色になる香り高い果実をつける。', '小笠原の春〜夏の特産果実で、爽やかな酸味と香りが特徴です。'],
+      ['shikuwasa_lemon', '島レモン（菊池レモン・シークヮーサー類）', 'Citrus × meyeri / C. depressa', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・畑・庭先' }, '葉柄に翼があり、葉を揉むと爽やかな柑橘の香り。白い5弁花と香りの強い果実をつける。', '戦前に菊池氏が持ち込んだ「菊池レモン（島レモン）」は皮ごと食べられる名産品です。'],
+      ['sotetsu', 'ソテツ', 'Cycas revoluta', '園芸種', 'settlement', { habit: 'palm', arrangement: 'whorled', leafShape: 'pinnate', edge: 'spiny', habitat: '集落・庭先・公園' }, '太い鱗片状の幹の頂部から硬く艶のある羽状複葉を放射状に出す裸子植物。小葉の先が鋭く尖る。', 'ヤシではなく裸子植物で、公園や庭先に広く植栽されています。'],
+      ['ixora', 'サンタンカ（イクソラ）', 'Ixora chinensis', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先・生垣' }, '光沢のある葉が対生し、4弁の朱赤色〜橙色の小花が半球状に集まって咲くアカネ科の熱帯花木。', '集落の生垣や花壇で鮮やかな朱赤色の花を咲かせます。'],
+      ['croton', 'クロトン（ヘンヨウボク）', 'Codiaeum variegatum', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先' }, '緑・黄・赤・橙などのカラフルな斑が入り、葉形も広葉から細葉・螺旋状まで多彩に変化するトウダイグサ科の観葉低木。', '折ると白い乳液が出ます。集落の庭先で彩りを添えています。'],
+      ['ti_plant', 'センネンボク（ティーリーフ / ドラセナ類）', 'Cordyline fruticosa', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'alternate', leafShape: 'linear', edge: 'entire', habitat: '集落・庭先・畑縁' }, '細長い葉が茎の先端に集まり、緑色や赤紫色の品種がある。ポリネシア文化とも縁の深い植物。', '集落や畑の境界などに植えられています。'],
+      ['purumeria_white', 'インドソケイ（シロバナプルメリア）', 'Plumeria obtusa', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先' }, '葉先が丸みを帯びて強い光沢があり、中心が黄色の純白花を咲かせるプルメリアの仲間。', '通常のプルメリアより葉の艶が強く先端が丸いのが特徴です。'],
+      ['kigelia', 'ソーセージノキ', 'Kigelia africana', '園芸種', 'settlement', { habit: 'tree', arrangement: 'opposite', leafShape: 'pinnate', edge: 'entire', habitat: '公園・植物園的植栽' }, '大きな羽状複葉と、長い紐状の果柄にソーセージのような巨大な円筒形の果実がぶら下がる珍木。', '大神山公園や旧亜熱帯農業センター周辺などで見られるユニークな植栽木です。'],
+      ['adansonia', 'バオバブ（植栽）', 'Adansonia digitata', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'palmate', edge: 'entire', habitat: '公園・施設植栽' }, 'とっくり状に太くなる幹と掌状複葉を持つ有名な熱帯樹木。小笠原では施設や公園に植栽されている。', '自生ではなく植栽木として育てられています。'],
+      ['coffea', 'コーヒーノキ（アラビカ種等）', 'Coffea arabica', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '集落・農園・庭先' }, '波打つような光沢のある濃緑葉が対生し、白いジャスミン香の花のあと真っ赤なコーヒーチェリーを実らせる。', '小笠原は明治時代からコーヒー栽培の歴史を持つ日本有数の産地です。'],
+      ['cacao', 'カカオノキ（植栽）', 'Theobroma cacao', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '農園・温室・庭先' }, '大きな長楕円形の葉（新葉は赤褐色で垂れる）と、太い幹に直接つく小さな花・ラグビーボール状の果実（カカオポッド）が特徴。', '近年、小笠原産カカオによるチョコレート作りも行われています。'],
+      ['monstera', 'モンステラ（ホウライショウ）', 'Monstera deliciosa', '園芸種', 'settlement', { habit: 'vine', arrangement: 'alternate', leafShape: 'palmate', edge: 'entire', habitat: '集落・庭先・半日陰' }, '非常に大きなハート形の葉に深い切れ込みと丸い穴が開くサトイモ科のつる性植物。', '庭先や半日陰の植栽としてよく見られます。'],
+      ['streptocarpus_african', 'ブーゲンビレア（白・橙品種）', 'Bougainvillea glabra', '園芸種', 'settlement', { habit: 'vine', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先' }, '枝がやや無毛で葉が細長く、白や淡紅色の苞をつけるタイプ。集落の石垣やフェンスを彩る。', '赤紫系と並んで集落で見かける園芸品種です。'],
+      ['poinciana_yellow', 'オオゴチョウ（黄胡蝶）', 'Caesalpinia pulcherrima', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '集落・庭先' }, '細かな2回羽状複葉と、長い赤い雄しべが突き出た鮮やかな橙赤色〜黄色の花を咲かせる熱帯低木。', '蝶が舞うような華やかな花姿から「黄胡蝶」と呼ばれます。'],
+      ['oleander', 'キョウチクトウ', 'Nerium oleander', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'whorled', leafShape: 'linear', edge: 'entire', habitat: '集落・道路沿い' }, '細長い革質葉が3枚ずつ輪生し、夏に桃色・白色などの5弁花を咲かせる。※全草に強い毒性（オレアンドリン）があり注意。', '乾燥や潮風に強く街路や庭先に植えられますが、有毒植物として知られます。'],
+      ['frangipani_pink', 'アカバナインドソケイ（ピンクプルメリア）', 'Plumeria rubra f. rubra', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先' }, '花弁全体が濃いピンク〜紅紫色を帯び、中心が黄色いプルメリア。', '集落の庭先で特に目を引く華やかな園芸品種です。'],
+      ['crape_myrtle_queen', 'オオバナサルスベリ（バナバ）', 'Lagerstroemia speciosa', '園芸種', 'settlement', { habit: 'tree', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '公園・街路' }, '大きな楕円形葉が対生し、夏に縮れたような大輪の紅紫色〜淡紫色の6弁花を穂状に咲かせる高木。', '公園や街路樹として植栽されています。'],
+      ['pandanus_variegated', 'フイリタコノキ（キフクリンアダン）', 'Pandanus baptistii / P. tectorius var.', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'whorled', leafShape: 'linear', edge: 'entire', habitat: '集落・公園植栽' }, '緑色の剣状葉に鮮やかな黄白色の縦縞（斑）が入り、葉縁にトゲがない園芸用のタコノキ類。', '野生のタコノキと違い葉縁のトゲがなく、斑入りのため公園・庭先で区別できます。'],
+      ['heliconia', 'ヘリコニア（オウムバナ）', 'Heliconia rostrata / H. psittacorum', '園芸種', 'settlement', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先・花壇' }, 'バショウに似た葉と、鳥のくちばしのように鮮烈な赤・黄色の硬い苞が連なる熱帯草本。', '切り花や南国庭園の定番として庭先に植えられています。'],
+      ['strelitzia', 'ゴクラクチョウカ（ストレリチア）', 'Strelitzia reginae', '園芸種', 'settlement', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先・花壇' }, '硬く艶のある長楕円形葉と、極楽鳥の頭のような橙色と青紫色の造形的な花を咲かせる多年草。', '小笠原の温暖な気候では露地で元気に育ちます。'],
+      ['ficus_benjamina', 'ベンジャミン（シダレガジュマル）', 'Ficus benjamina', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先・街路' }, 'ガジュマルより葉が薄く先端が尾状に尖り、枝先がやや垂れ下がるイチジク属の植栽木。', '観葉植物としても有名ですが、熱帯・亜熱帯では庭木になります。'],
+      ['ficus_elastica', 'インドゴムノキ', 'Ficus elastica', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・公園' }, '非常に大きく厚い光沢葉と、新芽を包む赤い托葉（鞘）が特徴のイチジク属高木。折ると白い乳液が出る。', '公園や旧跡周辺に大木となって植えられていることがあります。'],
+      ['cassia_fistula', 'ナンバンサイカチ（ゴールデンシャワー）', 'Cassia fistula', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '公園・街路' }, '大きな偶数羽状複葉と、初夏に藤の花のように垂れ下がる鮮やかな黄色の総状花序・長い円筒形豆果をつける。', 'タイの国花としても知られる華やかな植栽高木です。'],
+      ['bauhinia', 'オオバナソシンカ（バウヒニア）', 'Bauhinia variegata / B. purpurea', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・公園' }, '羊の蹄（ひづめ）のように先端が2裂した丸い葉と、ランの花のような紅紫色〜白色の5弁花をつけるマメ科高木。', '2つに割れたハート形の葉が非常にユニークで覚えやすい植栽木です。'],
+      ['bignonia_garlic', 'ニンニクカズラ', 'Mansoa alliacea', '園芸種', 'settlement', { habit: 'vine', arrangement: 'opposite', leafShape: 'pinnate', edge: 'entire', habitat: '集落・フェンス' }, '葉を揉むとニンニクのような匂いがし、淡紫色〜白色のラッパ状の花を房状に咲かせるつる性花木。', '集落のフェンスやパーゴラに絡ませて育てられています。'],
+      ['thunbergia', 'ベンガルヤハズカズラ', 'Thunbergia grandiflora', '園芸種', 'settlement', { habit: 'vine', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '集落・垣根' }, '大きな浅裂葉が対生し、淡青紫色の大きなラッパ状の花を垂れ下げて咲かせるつる性植物。', '涼しげな青紫色の大輪花が庭先で目を引きます。'],
+      ['duranta', 'デュランタ（ハリマツリ）', 'Duranta erecta', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'toothed', habitat: '集落・生垣' }, '垂れ下がる枝先に青紫色の小花（白縁のタカラヅカ品種など）を穂状につけ、秋に黄橙色の丸い実を連ねる低木。', '集落の生垣や花壇でよく見かけます。'],
+      ['mussaenda', 'コンロンカ（ハンカチの花）', 'Mussaenda parviflora / M. philippica', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先' }, '黄色い星形の小花のすぐ隣に、花びらのように大きく白（または桃色）に色づいた萼片が1〜数枚つく低木。', '白い葉のような萼片がハンカチのように揺れる熱帯花木です。'],
+      ['gardenia_jasminoides', 'クチナシ（園芸・八重咲き等）', 'Gardenia jasminoides', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '集落・庭先' }, '集落の庭先に植えられたクチナシ。八重咲き品種も多く、初夏に甘い芳香を放つ。', '山地の乾性低木林に生える固有種オガサワラクチナシとは生育場所で見分けられます。'],
+      ['murraya', 'ゲッキツ（シルクジャスミン）', 'Murraya paniculata', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '集落・生垣' }, '光沢のある小さな奇数羽状複葉を持ち、ジャスミンに似た香りの白花と赤い小さな実をつけるミカン科低木。', '生垣としてよく植えられ、葉に柑橘の香りがあります。'],
+      ['schefflera', 'ヤドリフカノキ（シェフレラ）', 'Heptapleurum arboricola', '園芸種', 'settlement', { habit: 'shrub', arrangement: 'alternate', leafShape: 'palmate', edge: 'entire', habitat: '集落・庭先' }, '7〜9枚の小葉が放射状に広がる掌状複葉を持つウコギ科の常緑低木。黄斑入りの園芸品種も多い。', '観葉植物の「カポック」として親しまれる植物が庭木として育っています。'],
+      ['araucaria', 'ナンヨウスギ（シマナンヨウスギ）', 'Araucaria heterophylla', '園芸種', 'settlement', { habit: 'tree', arrangement: 'whorled', leafShape: 'linear', edge: 'entire', habitat: '集落・公園・ランドマーク' }, '水平に段をなして規則正しく広がる枝と、鱗片状の針葉を持つ円錐形の針葉樹高木。', 'ノーフォークマツとも呼ばれ、集落や公園のシンボルツリーとして植えられています。'],
+      ['tamarind', 'タマリンド', 'Tamarindus indica', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '集落・公園' }, '細かな偶数羽状複葉と、褐色の殻の中に甘酸っぱい果肉を持つ豆果をつける熱帯マメ科高木。', '旧跡や公園周辺に植栽されています。'],
+      ['guajava_common', 'バンジロウ（グアバ）', 'Psidium guajava', '外来種', 'settlement', { habit: 'shrub', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '集落・畑・二次林' }, 'キバンジロウより葉が大きく側脈がくぼんで目立ち、若枝が4稜形を帯びる。芳香のある果実をつける。', '果樹として導入され、集落周辺や畑の縁に生育しています。'],
+      ['avocado', 'アボカド', 'Persea americana', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・果樹園・庭先' }, '大きな楕円形葉（若葉は赤褐色を帯びる）を持つクスノキ科の果樹。洋梨形の果実をつける。', '集落の果樹園や庭先で栽培されています。'],
+      ['starfruit', 'ゴレンシ（スターフルーツ）', 'Averrhoa carambola', '園芸種', 'settlement', { habit: 'tree', arrangement: 'alternate', leafShape: 'pinnate', edge: 'entire', habitat: '集落・庭先' }, '奇数羽状複葉と、幹や枝に直接つく小さな紅紫色の花、断面が星形になる5稜の果実をつけるカタバミ科果樹。', '切り口が星形になるためスターフルーツと呼ばれます。'],
+      ['pitaya', 'ドラゴンフルーツ（サンカクサボテン）', 'Selenicereus undatus', '園芸種', 'settlement', { habit: 'vine', arrangement: 'alternate', leafShape: 'linear', edge: 'spiny', habitat: '集落・畑・石垣' }, '3稜の多肉質な緑色の茎（葉は退化）で岩や支柱を登り、夜に巨大な白花、赤い鱗片状の果実をつけるサボテン科植物。', '小笠原でも夏〜秋に栽培・収穫されるトロピカルフルーツです。'],
+      ['agave', 'リュウゼツラン（アガベ類）', 'Agave americana / A. sisalana', '外来種', 'coastal', { habit: 'herb', arrangement: 'whorled', leafShape: 'linear', edge: 'spiny', habitat: '海岸縁・乾燥地・庭先' }, '肉厚で巨大な剣状葉（縁や先端に鋭いトゲ）をロゼット状に広げ、数十年に一度巨大な花茎を伸ばす大型多肉植物。', '戦前に繊維作物（サイザルアサ等）や観賞用として持ち込まれました。'],
+      ['aloe', 'キダチアロエ / アロエベラ', 'Aloe arborescens / A. vera', '園芸種', 'settlement', { habit: 'herb', arrangement: 'whorled', leafShape: 'linear', edge: 'spiny', habitat: '集落・庭先・石垣' }, '多肉質で縁にトゲのある剣状葉を持ち、冬〜春に朱赤色〜黄色の筒状花を穂状に咲かせる。', '集落の庭先や石垣の近くに植えられています。'],
+      ['crinum_red', 'インドハマユウ（ベニスジハマオモト）', 'Crinum × powellii / C. zeylanicum', '園芸種', 'settlement', { habit: 'herb', arrangement: 'whorled', leafShape: 'linear', edge: 'entire', habitat: '集落・花壇' }, 'オオハマオモトに似るが、白い花弁の中央に鮮やかな紅紫色の筋が入る園芸品種。', '集落の花壇や民家の庭先でよく咲いています。'],
+      ['canna', 'カンナ（ハナカンナ）', 'Canna × generalis', '園芸種', 'settlement', { habit: 'herb', arrangement: 'alternate', leafShape: 'broad', edge: 'entire', habitat: '集落・花壇・水辺' }, 'バショウを小型にしたような大きな葉と、赤・黄・橙色の鮮やかな花を咲かせる多年草。', '集落の花壇や道路脇の植栽で見られます。'],
+      ['periwinkle', 'ニチニチソウ（ツルニチニチソウ類含む）', 'Catharanthus roseus', '園芸種', 'settlement', { habit: 'herb', arrangement: 'opposite', leafShape: 'broad', edge: 'entire', habitat: '集落・花壇・道路脇' }, '光沢のある対生葉と、白・桃・紅色の5弁花を次々と咲かせるキョウチクトウ科の草本。', '乾燥や日差しに強く、集落の植栽や逸出個体が見られます。'],
+      ['pandanus_odorifer', 'アダン（近縁・植栽含む）', 'Pandanus odorifer', '在来種', 'coastal', { habit: 'tree', arrangement: 'whorled', leafShape: 'linear', edge: 'spiny', habitat: '海岸' }, 'タコノキに非常に似るが、果実の集合果の核果（一つひとつの粒）がより細かく多数に分かれる。', '小笠原では固有種のタコノキ（P. boninensis）が圧倒的に一般的です。']
+    ];
+
+    const RAW_BIRDS = [
+      // --- 固有種・固有亜種 ---
+      ['meguro', 'メグロ（ハハジマメグロ等）', 'Apalopteron familiare', '固有種', 'wet_forest', { size: 'small', mainColor: 'yellow_green', bill: 'short_thin', habitat: '森林・集落樹林' }, '目の周りに特徴的な黒色の三角形模様があり、体色はオリーブ黄色。メジロより一回り大きく尾が長い特別天然記念物。', '現在は母島とその属島（向島・妹島など）にのみ生息する小笠原を代表する固有鳥類です。'],
+      ['ogasawarakawarahiwa', 'オガサワラカワラヒワ', 'Chloris kittlitzi', '固有種', 'dry_scrub', { size: 'small', mainColor: 'brown_olive', bill: 'thick_cone', habitat: '海岸草地・低木林' }, '太く頑丈な円錐形のくちばしと、翼・尾にある鮮やかな黄色い斑が特徴の固有種。種子を主食とする。', '母島や南硫黄島などに極めて少数が残る絶滅危惧種で、静かな観察と保全が求められます。'],
+      ['akagashirakarasubato', 'アカガシラカラスバト', 'Columba janthina nitens', '固有亜種', 'wet_forest', { size: 'medium', mainColor: 'black_purple', bill: 'short_thin', habitat: '山地照葉樹林' }, '全長約40cmの大型のハト。全身が黒紫色で緑や紫の構造色光沢を持ち、頭部が赤褐色を帯びる固有亜種。', '「アッカ」と牛の鳴き声のように低く響く声で鳴き、森の果実を運ぶ重要な役割を担います。'],
+      ['ogasawaranosuri', 'オガサワラノスリ', 'Buteo japonicus toyoshimai', '固有亜種', 'dry_scrub', { size: 'large', mainColor: 'brown_olive', bill: 'hooked', habitat: '山地・上空・林縁' }, '小笠原の陸上生態系の頂点に立つ固有亜種の猛禽類。翼を広げて上昇気流に乗り帆翔し、「ピィーエー」と鳴く。', '島内では「タカ」と呼ばれ親しまれ、ネズミ類や外来トカゲなども捕食します。'],
+      ['hashinagauguisu', 'ハシナガウグイス', 'Horornis diphone diphone', '固有亜種', 'wet_forest', { size: 'small', mainColor: 'brown_olive', bill: 'short_thin', habitat: '低木林・藪・林縁' }, '本土のウグイスよりくちばしが長く、さえずりも「ホーホケキョ」ではなく小笠原独自の節回しを持つ固有亜種。', '島ごとに微妙にさえずりの方言があることも知られています。'],
+      ['ogasawarahiyodori', 'オガサワラヒヨドリ', 'Hypsipetes amaurotis squamiceps', '固有亜種', 'settlement', { size: 'medium', mainColor: 'grey_slate', bill: 'short_thin', habitat: '森林・集落全域' }, '灰褐色の体に頬の茶褐色斑があり、小笠原の集落から山地まで最もよく見られる固有亜種。「ヒーヨ、ヒーヨ」と賑やかに鳴く。', '花蜜や果実を好み、多くの植物の花粉媒介や種子散布に関わっています。'],
+
+      // --- 海鳥・水鳥・旅鳥・冬鳥（在来） ---
+      ['katsuodori', 'カツオドリ', 'Sula leucogaster', '在来種', 'sea_sky', { size: 'large', mainColor: 'brown_olive', bill: 'long_pointed', habitat: '外洋・断崖・海面' }, '背中と頭・胸が暗褐色、腹面が真っ白にくっきり分かれた大型海鳥。海面へ急降下してトビウオなどを捕らえる。', '「オガサワラ丸」などの航路や海岸の断崖周辺で最もよく出会える海鳥です。'],
+      ['aotsurakatsuodori', 'アオツラカツオドリ', 'Sula dactylatra', '在来種', 'sea_sky', { size: 'large', mainColor: 'white', bill: 'long_pointed', habitat: '外洋・無人島岩礁' }, '全身がほぼ白色で翼の後縁と尾が黒く、顔の皮膚が暗青色で黄色いくちばしを持つ大型カツオドリ。', 'カツオドリより一回り大きく、外洋や属島の岩礁周辺で観察されます。'],
+      ['akaashikatsuodori', 'アカアシカツオドリ', 'Sula sula', '在来種', 'sea_sky', { size: 'large', mainColor: 'white', bill: 'long_pointed', habitat: '外洋・島嶼樹林' }, 'その名の通り鮮やかな赤い足と青みがかったくちばしを持つ。白色型と褐色型があり、他のカツオドリと違い樹上にも止まる。', '外洋を軽やかに飛翔する美しい海鳥です。'],
+      ['onagamizunagidori', 'オナガミズナギドリ', 'Ardenna pacifica', '在来種', 'sea_sky', { size: 'medium', mainColor: 'brown_olive', bill: 'hooked', habitat: '外洋・海岸斜面' }, '長い翼と尖った長い尾を持ち、海面すれすれを滑空する海鳥。暗色型（全身暗褐色）と淡色型がある。', '海岸の斜面に巣穴を掘って繁殖し、夜間にユニークな声で鳴き交わします。'],
+      ['anadori', 'アナドリ', 'Bulweria bulwerii', '在来種', 'sea_sky', { size: 'small', mainColor: 'black_purple', bill: 'hooked', habitat: '外洋・無人島岩場' }, '全身が煤けた黒褐色で、翼の上面に淡褐色の斜め帯があり、くさび形の長い尾を持つ小型海鳥。', '海面を波打つように低く飛びます。'],
+      ['kuroajisashi', 'クロアジサシ', 'Anous stolidus', '在来種', 'sea_sky', { size: 'medium', mainColor: 'black_purple', bill: 'long_pointed', habitat: '海岸断崖・外洋' }, '全身が暗褐色で額から頭頂だけが白っぽいアジサシの仲間。小笠原の海岸断崖や属島で繁殖する。', '夏鳥として小笠原に飛来し、海岸の岩棚でよく見られます。'],
+      ['shiroajisashi', 'シロアジサシ', 'Gygis alba', '在来種', 'sea_sky', { size: 'medium', mainColor: 'white', bill: 'long_pointed', habitat: '海岸・外洋' }, '全身が純白で黒い大きな目とくちばしを持つ幻想的な海鳥。小笠原では稀な迷鳥・夏鳥として記録される。', '巣を作らず木の枝のくぼみに直接1卵を産むことで世界的に有名です。'],
+      ['seguroajisashi', 'セグロアジサシ', 'Onychoprion fuscatus', '在来種', 'sea_sky', { size: 'medium', mainColor: 'black_purple', bill: 'long_pointed', habitat: '外洋・無人島' }, '上面が真っ黒で下面と額が白く、長く深く切れ込んだ燕尾を持つ海鳥。', 'ほとんど海面に降りずに飛び続ける驚異的な飛翔力を持ちます。'],
+      ['eriguroajisashi', 'エリグロアジサシ', 'Sterna sumatrana', '在来種', 'sea_sky', { size: 'medium', mainColor: 'white', bill: 'long_pointed', habitat: '海岸岩礁・港周辺' }, '全体が白っぽく、目から後頭部にかけて黒い帯（襟黒）が走る小型の美しいアジサシ。', '夏に湾内や岩礁の上を軽やかに舞います。'],
+      ['akaonettaichou', 'アカオネッタイチョウ', 'Phaethon rubricauda', '在来種', 'sea_sky', { size: 'large', mainColor: 'white', bill: 'long_pointed', habitat: '外洋・断崖上空' }, '光沢のある白い体に赤い太いくちばし、そして尾の中央から伸びる2本の細長い真っ赤な飾り羽を持つ大型海鳥。', '小笠原航路や断崖上空で見られたら感動間違いなしの華麗な海鳥です。'],
+      ['kurosagi', 'クロサギ', 'Egretta sacra', '在来種', 'coastal', { size: 'large', mainColor: 'grey_slate', bill: 'long_pointed', habitat: '海岸岩礁・砂浜・港' }, '海岸の岩礁や港で魚を狙う中〜大型のサギ。小笠原では全身がスレート黒色の「黒色型」がほとんど（稀に白色型）。', '岩場にじっと佇んだり、翼を広げて魚を追い込んだりする姿が観察できます。'],
+      ['isohiyodori', 'イソヒヨドリ', 'Monticola solitarius', '在来種', 'coastal', { size: 'small', mainColor: 'grey_slate', bill: 'short_thin', habitat: '海岸岩場・集落屋根' }, 'オスは背中が鮮やかな青藍色で腹面が赤褐色、メスは全体に灰褐色で鱗模様がある。美しい声でさえずる。', '「ヒヨドリ」と名がつきますがツグミの仲間で、集落の電線や屋根の上でもよくさえずります。'],
+      ['kiashishigi', 'キアシシギ', 'Tringa brevipes', '在来種', 'coastal', { size: 'small', mainColor: 'grey_slate', bill: 'long_pointed', habitat: '海岸・港・河口' }, '上面が均一な灰褐色で腹面が白く、その名の通り鮮やかな黄色い足を持つシギ。春・秋の渡りの時期に飛来する旅鳥。', '「ピューイ」と澄んだ声で鳴きながら水辺を歩きます。'],
+      ['munaguro', 'ムナグロ', 'Pluvialis fulva', '在来種', 'coastal', { size: 'small', mainColor: 'brown_olive', bill: 'short_thin', habitat: '草地・グラウンド・海岸' }, '上面に金褐色の斑模様があり、夏羽では顔から腹にかけて真っ黒になるチドリの仲間。芝生やグラウンドでも見られる。', 'アラスカなどから太平洋を渡って小笠原へ立ち寄る長距離の旅鳥です。'],
+      ['umineko', 'ウミネコ', 'Larus crassirostris', '在来種', 'coastal', { size: 'medium', mainColor: 'white', bill: 'long_pointed', habitat: '港・海岸' }, '背中が濃い灰色で、黄色いくちばしの先端に赤と黒の斑、尾の先端に黒い帯があるカモメ。主に冬鳥として飛来。', '「ミャーオ」と猫に似た声で鳴きます。'],
+      ['chuushakushigi', 'チュウシャクシギ', 'Numenius phaeopus', '在来種', 'coastal', { size: 'medium', mainColor: 'brown_olive', bill: 'long_pointed', habitat: '海岸・干潟・草地' }, '下に長く湾曲したくちばしと、頭頂の明瞭な淡色線（頭央線）が特徴の大型シギ。渡りの時期に見られる。', 'カニ類などを器用にくちばしで捕らえます。'],
+      ['isoshigi', 'イソシギ', 'Actitis hypoleucos', '在来種', 'coastal', { size: 'small', mainColor: 'brown_olive', bill: 'long_pointed', habitat: '海岸・河口・港' }, '翼の付け根（肩の前）に白い切れ込みが入るのが識別ポイントの小型シギ。尾を上下に振りながら歩く。', '秋〜春にかけて港や河口でよく見かけます。'],
+      ['joubitaki', 'ジョウビタキ', 'Phoenicurus auroreus', '在来種', 'settlement', { size: 'small', mainColor: 'brown_olive', bill: 'short_thin', habitat: '集落・林縁・公園' }, '冬鳥として飛来。オスは銀白色の頭に黒い顔、橙色の腹と翼の白斑。メスは淡褐色で翼に白斑がある。「ヒッ、カッカッ」と鳴く。', '冬期の集落や公園で出会える可愛らしい小鳥です。'],
+      ['ousutonumitsubame', 'オーストンウミツバメ', 'Hydrobates tristrami', '在来種', 'sea_sky', { size: 'small', mainColor: 'black_purple', bill: 'hooked', habitat: '外洋・無人島' }, '全身黒褐色で翼に淡色帯、深く切れ込んだ燕尾を持つウミツバメ。冬期に無人島などで繁殖する。', '海面をツバメのように軽やかに飛びます。'],
+      ['toratsugumi', 'トラツグミ', 'Zoothera dauma', '在来種', 'wet_forest', { size: 'medium', mainColor: 'brown_olive', bill: 'short_thin', habitat: '山地林床' }, '黄褐色の体に黒い三日月形の鱗模様が全身に入る大型のツグミ。冬鳥として少数が飛来する。', '落ち葉をかき分けてミミズや昆虫を探します。'],
+      ['kijibato', 'キジバト', 'Streptopelia orientalis', '在来種', 'settlement', { size: 'medium', mainColor: 'brown_olive', bill: 'short_thin', habitat: '集落・林縁' }, '翼に赤褐色と黒の鱗模様、首の横に青灰色の横縞がある。「デーデーポッポー」と鳴く。近年定着・確認されている。', 'アカガシラカラスバトより一回り小さく、羽の鱗模様で簡単に見分けられます。'],
+
+      // --- 外来鳥類 ---
+      ['mejiro', 'メジロ', 'Zosterops japonicus', '外来種', 'settlement', { size: 'small', mainColor: 'yellow_green', bill: 'short_thin', habitat: '集落・森林全域' }, '目の周りに白い輪（アイリング）があり、背中がウグイス色、喉が黄色の小鳥。大正〜昭和期に人間が持ち込んだ移入個体群。', '母島では固有種メグロと競合する関係にあり、目の輪が「白（メジロ）」か「黒（メグロ）」かで区別します。'],
+      ['dobato', 'ドバト（カワラバト）', 'Columba livia', '外来種', 'settlement', { size: 'medium', mainColor: 'grey_slate', bill: 'short_thin', habitat: '集落・港周辺' }, '集落や港周辺で見られる灰青色（または白・黒斑など変異多数）のハト。翼に2本の黒帯があるタイプが多い。', '固有亜種アカガシラカラスバトとは異なり、集落周辺に群れることが多いです。'],
+      ['suzume', 'スズメ', 'Passer montanus', '外来種', 'settlement', { size: 'small', mainColor: 'brown_olive', bill: 'thick_cone', habitat: '集落・港周辺' }, '茶色の頭に白い頬、頬の中央に黒い斑点があるおなじみの小鳥。過去に移入されたが個体数は限定的。', '集落周辺で稀に見られる程度です。'],
+      ['karasu_sp', 'ハシブトガラス / カラス類', 'Corvus macrorhynchos', '外来種', 'settlement', { size: 'large', mainColor: 'black_purple', bill: 'thick_cone', habitat: '集落・林縁' }, '全身真っ黒で太く湾曲したくちばしを持つ大型鳥類。本来の小笠原には生息していなかった外来種。', '海鳥の卵やヒナ、在来生物への影響が懸念されています。']
+    ];
+
+    const RAW_BUGS = [
+      // --- 固有陸産貝類（カタマイマイ類ほか） ---
+      ['himekatamaimai', 'ヒメカタマイマイ', 'Mandarina chichijimana', '固有種', 'dry_scrub', { group: 'snail', size: 'medium', color: 'brown_band', habitat: '父島の樹上・岩場・低木林' }, '父島固有のカタマイマイ。丸みのある殻に濃褐色の色帯が入り、成貝では殻口の縁が白く反り返る。', '小笠原のカタマイマイ属はハワイのハワイマイマイに匹敵する「適応放散」の代表例です。'],
+      ['hirasekatamaimai', 'ヒラセカタマイマイ', 'Mandarina hirasei', '固有種', 'wet_forest', { group: 'snail', size: 'medium', color: 'brown_band', habitat: '父島・兄島の湿潤林樹上' }, '殻の周縁に角ばり（竜骨）があり、やや平たい円錐形をした樹上性の固有カタマイマイ。', '樹幹や葉の裏で休んでいる姿が見られます。'],
+      ['chichijimakatamaimai', 'チチジマカタマイマイ', 'Mandarina mandarina', '固有種', 'dry_scrub', { group: 'snail', size: 'medium', color: 'brown_band', habitat: '父島・兄島の地表・落ち葉下' }, '殻が厚く頑丈で、重厚な円錐形をした地表性の固有カタマイマイ。乾燥にも比較的強い。', '樹上性と地表性で殻の形や厚みが進化的に分化しています。'],
+      ['hahajimakatamaimai', 'ハハジマカタマイマイ', 'Mandarina hahajimana', '固有種', 'wet_forest', { group: 'snail', size: 'medium', color: 'brown_band', habitat: '母島の湿潤林樹上' }, '母島固有の樹上性カタマイマイ。光沢のある殻に美しい色帯や模様の変異がある。', '捕食性の外来種ニューギニアヤリガタリクウズムシによる激減が深刻な課題となっています。'],
+      ['ogasawaraokamonoaragai', 'オガサワラオカモノアラガイ', 'Boninosuccinea ogasawarae', '固有種', 'wet_forest', { group: 'snail', size: 'small', color: 'amber', habitat: '湿潤林の葉上・岩場' }, '殻が薄く半透明の琥珀色（コハク色）で、殻の開口部が非常に大きく軟体部がややはみ出すように見える固有陸貝。', '湿度の高い森の葉の上にちょこんと乗っています。'],
+      ['kibasanagigai', 'キバサナギガイ類（固有微小陸貝）', 'Gastrocopta boninensis', '固有種', 'wet_forest', { group: 'snail', size: 'tiny', color: 'brown_band', habitat: '落ち葉の下・樹皮隙間' }, '全長2〜3mmほどの米粒より小さな固有陸貝。殻口の内部に歯状の突起（牙）がある。', '小笠原の陸産貝類の約9割が固有種という驚異的な固有率を誇ります。'],
+
+      // --- 固有・在来昆虫 ---
+      ['ogasawarazemi', 'オガサワラゼミ', 'Meimuna boninensis', '固有種', 'wet_forest', { group: 'insect', size: 'medium', color: 'green_black', habitat: '森林・集落樹林' }, '小笠原唯一のセミ（天然記念物）。緑色と黒色の模様があり、初夏〜秋に「ギーッ、ギーッ、ジジジ…」と特徴的な声で鳴く。', '外来種のグリーンアノールによる捕食で父島・母島では激減し、アノールのいない弟島などに多く残っています。'],
+      ['ogasawarakuwagata', 'オガサワラクワガタ', 'Figulus boninensis', '固有種', 'wet_forest', { group: 'insect', size: 'small', color: 'black', habitat: '湿潤林の朽ち木内' }, '全長15〜20mmほどの小型で細長い光沢のある黒色クワガタ（チビクワガタ属）。オスメスとも大アゴは短く、朽ち木の中で集団生活する。', '親虫が幼虫の世話（亜社会性）をすることで知られるユニークな固有クワガタです。'],
+      ['ogasawaragomadarakamikiri', 'オガサワラゴマダラカミキリ', 'Anoplophora ogasawaraensis', '固有種', 'wet_forest', { group: 'insect', size: 'medium', color: 'black_white', habitat: '山地林' }, '光沢のある黒色の体に鮮やかな白い斑点と長い触角を持つ固有カミキリムシ。本土のゴマダラカミキリとは別種。', '小笠原の森林で独自に進化した美麗なカミキリです。'],
+      ['ogasawaratsuyahanamuguri', 'オガサワラツヤハナムグリ', 'Protaetia exasperata', '固有種', 'wet_forest', { group: 'insect', size: 'small', color: 'metallic_green', habitat: '花上・樹液' }, '美しい金属光沢の緑色〜銅緑色をした固有のハナムグリ。花の蜜や樹液に集まる。', '日中に花の上で活動する美しい甲虫です。'],
+      ['ogasawarashijimi', 'オガサワラシジミ', 'Celastrina ogasawaraensis', '固有種', 'wet_forest', { group: 'insect', size: 'small', color: 'blue_metallic', habitat: '山地林縁' }, '翅の表面が美しい金属光沢の青紫色（メスは縁が黒褐色）、裏面は灰白色に黒点がある天然記念物の固有チョウ。', 'グリーンアノールの影響等で生息数が極めて危機的な状況にあり、生息域外保全も進められています。'],
+      ['monkiageha', 'モンキアゲハ', 'Papilio helenus', '在来種', 'wet_forest', { group: 'insect', size: 'large', color: 'black_white', habitat: '森林・集落花壇' }, '黒い大きな翅の後翅に大きなクリーム白色の紋が目立つ大型のアゲハチョウ。ムニンカラスザンショウ等を食草とする。', '小笠原の森林や集落のハイビスカスなどでよく見られる大型のチョウです。'],
+      ['kabamadara', 'カバマダラ', 'Danaus chrysippus', '在来種', 'coastal', { group: 'insect', size: 'medium', color: 'orange_black', habitat: '海岸草地・集落' }, '橙褐色の翅の縁が黒く、前翅の先端に白い帯紋が入るマダラチョウ。トウワタ類などを食草とする。', 'ゆったりと滑空するように飛ぶのが特徴です。'],
+      ['ogasawaratonbo', 'オガサワラトンボ', 'Hemicordulia ogasawarensis', '固有種', 'wet_forest', { group: 'insect', size: 'medium', color: 'metallic_green', habitat: '渓流・水辺・林縁' }, '複眼が鮮やかなエメラルドグリーンで、胸部が金属緑色に輝く固有トンボ。水辺の上空をパトロール飛翔する。', 'オガサワライトトンボやハナダカトンボとともに固有トンボ類の一角をなします。'],
+      ['usubakitonbo', 'ウスバキトンボ', 'Pantala flavescens', '在来種', 'coastal', { group: 'insect', size: 'medium', color: 'amber', habitat: '海岸・草地・集落上空' }, '黄褐色で透明感のある翅を持ち、気流に乗って海を渡る長距離移動性のトンボ。群れで上空を舞う。', '台風や季節風に乗って海洋島へも飛来・繁殖します。'],
+      ['ogasawarakuma', 'オガサワラクマバチ', 'Xylocopa ogasawarensis', '固有種', 'settlement', { group: 'insect', size: 'medium', color: 'black', habitat: '集落・海岸・花上' }, '丸々と太った黒い体に胸部の黄褐色の毛が特徴の固有ハナバチ。トケイソウやハマナタマメなど多くの花を訪れる。', 'おとなしい性格で、小笠原の多くの固有植物・園芸植物の受粉を支える重要なポリネーターです。'],
+      ['ogasawarahimekatatsumuri', 'オガサワラヤマキサゴ', 'Ogasawarana optima', '固有種', 'wet_forest', { group: 'snail', size: 'small', color: 'amber', habitat: '湿潤林の落ち葉下' }, '蓋（ふた）を持つ陸産貝類（ヤマキサゴ科）の固有種。扁平な円盤状の殻を持つ。', 'カタマイマイ（有肺類）とは別系統で進化した蓋付きの固有陸貝です。'],
+      ['ogasawaramushi', 'オガサワラタマムシ', 'Chrysochroa holstii', '固有種', 'wet_forest', { group: 'insect', size: 'medium', color: 'metallic_green', habitat: '山地照葉樹林' }, '金緑色の美しい金属光沢に赤い縦条が走る大型の固有タマムシ。夏にムニンヒメツバキなどの樹冠を飛ぶ。', '小笠原の昆虫の中でも屈指の美しさを誇る固有甲虫です。'],
+
+      // --- 外来陸産貝・扁形動物・昆虫 ---
+      ['afurikamaimai', 'アフリカマイマイ', 'Lissachatina fulica', '外来種', 'settlement', { group: 'snail', size: 'large', color: 'brown_band', habitat: '集落・畑・道路脇' }, '殻長10cm以上にもなる巨大な円錐形の外来カタツムリ。※広東住血線虫の中間宿主となるため素手で触らないこと。', '戦前に食用として持ち込まれ野生化。観察時は絶対に素手で触れず、触れた場合は必ず石鹸で手を洗ってください。'],
+      ['newguineayarigata', 'ニューギニアヤリガタリクウズムシ', 'Platydemus manokwari', '外来種', 'wet_forest', { group: 'flatworm', size: 'small', color: 'black', habitat: '湿潤林の地表・落ち葉下' }, '全長4〜6cmほどの扁平で細長い黒褐色の陸生プラナリア（背中に淡色の縦線）。固有カタマイマイを捕食する侵略的外来種。', '小笠原の固有陸産貝類に壊滅的な打撃を与えており、靴底の泥落としによる拡散防止が極めて重要です。'],
+      ['harabirokamakiri', 'ハラビロカマキリ / カマキリ類（外来）', 'Hierodula patellifera', '外来種', 'settlement', { group: 'insect', size: 'medium', color: 'green_black', habitat: '集落・草地・林縁' }, '本来の小笠原には生息していなかった外来昆虫。在来のチョウやハナバチ類を捕食する。', '外来生物として定着しており、在来昆虫への影響が懸念されています。'],
+      ['seiyoumitsubachi', 'セイヨウミツバチ', 'Apis mellifera', '外来種', 'settlement', { group: 'insect', size: 'small', color: 'amber', habitat: '集落・花上' }, '養蜂用に導入され野生化したハチ。固有種のオガサワラクマバチや固有ハナバチ類と花蜜をめぐり競合する。', '集落や林縁の花でよく見られます。'],
+      ['chabane_gokiburi', 'オガサワラゴキブリ（在来・土壌性）', 'Pycnoscelus surinamensis', '在来種', 'wet_forest', { group: 'insect', size: 'small', color: 'brown_band', habitat: '落ち葉の下・朽ち木' }, '光沢のある黒褐色の胸部と黄褐色の翅を持つ野外性の小型ゴキブリ。森の落ち葉を分解する掃除屋。', '屋内の衛生害虫とは異なり、森林の腐植質を食べて土に還す分解者です。'],
+      ['munin_batta', 'オガサワラクビキリギス', 'Euconocephalus pallidus', '在来種', 'coastal', { group: 'insect', size: 'medium', color: 'green_black', habitat: '草地・林縁' }, '頭部が尖り、緑色型と褐色型があるキリギリスの仲間。夜間に「ジーッ」と連続音で鳴く。', '草地や集落周辺の茂みでよく見られます。']
+    ];
+
+    const SPECIES_DB = [
+      ...RAW_PLANTS.map(r => mkPlant(...r)),
+      ...RAW_BIRDS.map(r => mkBird(...r)),
+      ...RAW_BUGS.map(r => mkBug(...r))
+    ];
+
+    // =========================================================================
+    // 3. 分類群ごとの質問定義
+    // =========================================================================
+    const QUESTIONS_BY_TAXON = {
+      plant: [
+        {
+          id: 'habit', label: '全体の姿・タイプ', prompt: '全体の姿はどれに一番近いですか？', err: 0.10,
+          choices: [
+            { value: 'tree', label: '高木・小高木（幹が太く背が高い）' },
+            { value: 'shrub', label: '低木（背が低く枝分かれが多い）' },
+            { value: 'palm', label: 'ヤシ・ソテツ類（幹の頂部に大きな葉）' },
+            { value: 'fern', label: 'シダ植物（胞子で増え羽状の葉）' },
+            { value: 'vine', label: 'つる植物（他の木に絡む・地面を這う）' },
+            { value: 'herb', label: '草本（木質化しない草・ラン・スゲ）' }
+          ]
+        },
+        {
+          id: 'arrangement', label: '葉のつき方', prompt: '枝や茎への葉のつき方はどうですか？', err: 0.13,
+          choices: [
+            { value: 'opposite', label: '対生（同じ節から左右向かい合って2枚）' },
+            { value: 'alternate', label: '互生（節ごとに1枚ずつ段違いにつく）' },
+            { value: 'whorled', label: '輪生・束生（枝先に放射状・輪状に集まる）' }
+          ]
+        },
+        {
+          id: 'leafShape', label: '葉全体の形', prompt: '葉全体の形はどれに当てはまりますか？', err: 0.11,
+          choices: [
+            { value: 'broad', label: '単葉・広葉（1枚の広い葉・ハート形・楕円形）' },
+            { value: 'pinnate', label: '羽状複葉・3出複葉（複数の小葉が並ぶ）' },
+            { value: 'palmate', label: '掌状葉・深裂葉（扇状・手のひら状に裂ける）' },
+            { value: 'linear', label: '細長い葉（剣状・線形・針状・帯状）' }
+          ]
+        },
+        {
+          id: 'edge', label: '葉のふち・トゲ', prompt: '葉のふちや葉柄に特徴はありますか？', err: 0.13,
+          choices: [
+            { value: 'entire', label: '全縁（ふちはなめらか・ギザギザなし）' },
+            { value: 'toothed', label: '鋸歯・切れ込み（ふちにギザギザがある）' },
+            { value: 'spiny', label: 'トゲあり（葉縁や葉柄に鋭いトゲがある）' }
+          ]
+        },
+        {
+          id: 'habitat', label: '生えている環境', prompt: 'どんな場所で見かけましたか？', err: 0.16,
+          choices: [
+            { value: '海岸', label: '海岸・砂浜・海沿いの岩場・防風林' },
+            { value: '乾性', label: '乾性低木林・尾根筋・日当たりのよい岩場' },
+            { value: '山地', label: '湿潤な山地林・谷筋・深い森の中' },
+            { value: '集落', label: '集落・庭先・公園・道路脇' }
+          ]
+        }
+      ],
+      bird: [
+        {
+          id: 'size', label: '体の大きさ', prompt: '鳥の大きさはどのくらいですか？', err: 0.12,
+          choices: [
+            { value: 'small', label: '小鳥サイズ（スズメ・メジロ〜ヒヨドリ未満）' },
+            { value: 'medium', label: '中型（ヒヨドリ・ハト・カラス大）' },
+            { value: 'large', label: '大型（トビ・サギ・カツオドリ大）' }
+          ]
+        },
+        {
+          id: 'mainColor', label: '主な羽色', prompt: 'パッと見たときの主な羽の色は？', err: 0.14,
+          choices: [
+            { value: 'yellow_green', label: '黄緑・オリーブ黄色系（メグロ・メジロ等）' },
+            { value: 'brown_olive', label: '茶褐色・オリーブ褐色系' },
+            { value: 'white', label: '白色が目立つ（全身白・腹が白）' },
+            { value: 'black_purple', label: '黒色・黒紫色・暗褐色系' },
+            { value: 'grey_slate', label: '灰色・青灰色・スレート色系' }
+          ]
+        },
+        {
+          id: 'bill', label: 'くちばしの形', prompt: 'くちばしの形はどれに近いですか？', err: 0.14,
+          choices: [
+            { value: 'short_thin', label: '細く短い・標準的（虫や果実を食べる）' },
+            { value: 'thick_cone', label: '太く円錐形（種子を割る・カワラヒワ等）' },
+            { value: 'long_pointed', label: '長く尖っている（魚や干潟の餌を捕る）' },
+            { value: 'hooked', label: '先端がカギ状に曲がる（猛禽・ミズナギドリ）' }
+          ]
+        },
+        {
+          id: 'habitat', label: '見かけた場所', prompt: 'どこで見かけましたか？', err: 0.15,
+          choices: [
+            { value: '森林', label: '山地の森林・低木林・藪の中' },
+            { value: '集落', label: '集落の庭木・電線・公園' },
+            { value: '海岸', label: '海岸の岩礁・砂浜・港' },
+            { value: '外洋', label: '外洋・断崖の上空を飛翔' }
+          ]
+        }
+      ],
+      snail_insect: [
+        {
+          id: 'group', label: '生き物のグループ', prompt: 'どのグループに当てはまりますか？', err: 0.08,
+          choices: [
+            { value: 'snail', label: 'カタツムリ・陸産貝類（殻を持つ）' },
+            { value: 'insect', label: '昆虫（セミ・クワガタ・チョウ・トンボ・ハチ等）' },
+            { value: 'flatworm', label: 'リクウズムシ（細長く平たい陸生プラナリア）' }
+          ]
+        },
+        {
+          id: 'size', label: '大きさ', prompt: '大きさの目安はどれくらいですか？', err: 0.14,
+          choices: [
+            { value: 'tiny', label: '極小（5mm以下・米粒サイズ）' },
+            { value: 'small', label: '小型（1〜2.5cm前後）' },
+            { value: 'medium', label: '中型（3〜6cm前後）' },
+            { value: 'large', label: '大型（7cm以上・巨大マイマイや大型アゲハ）' }
+          ]
+        },
+        {
+          id: 'color', label: '色・模様', prompt: '体や殻の主な色・模様は？', err: 0.15,
+          choices: [
+            { value: 'brown_band', label: '茶褐色・縞模様（色帯）がある' },
+            { value: 'amber', label: '琥珀色・黄褐色・半透明' },
+            { value: 'green_black', label: '緑色と黒色（オガサワラゼミ・カマキリ等）' },
+            { value: 'metallic_green', label: '金属光沢の緑色（タマムシ・ハナムグリ・トンボ）' },
+            { value: 'blue_metallic', label: '青紫色・瑠璃色（オガサワラシジミ等）' },
+            { value: 'black', label: '黒色・黒褐色' },
+            { value: 'black_white', label: '黒地に白斑・白紋' },
+            { value: 'orange_black', label: '橙色と黒色（カバマダラ等）' }
+          ]
+        }
+      ]
+    };
+
+    const TAXON_META = {
+      plant: {
+        icon: '🌴',
+        headerTitle: '小笠原の生き物',
+        homeTitle: '小笠原の植物を調べる',
+        homeDesc: '小笠原諸島の木本・草本・シダ植物（固有種・在来種・外来種）と集落・庭先の園芸種を、写真・質問・図鑑から落ち着いて調べられます。',
+        guideTitle: '小笠原 植物図鑑',
+        filters: ['all', '固有種', '在来種', '外来種', '園芸種']
+      },
+      bird: {
+        icon: '🐦',
+        headerTitle: '小笠原の鳥類',
+        homeTitle: '小笠原の鳥類を調べる',
+        homeDesc: 'メグロ・アカガシラカラスバト等の固有鳥類から、カツオドリ等の海鳥、渡り鳥・外来鳥まで羽色やくちばし・環境から調べられます。',
+        guideTitle: '小笠原 鳥類図鑑',
+        filters: ['all', '固有種', '固有亜種', '在来種', '外来種']
+      },
+      snail_insect: {
+        icon: '🐌',
+        headerTitle: '小笠原の陸産貝・昆虫',
+        homeTitle: '小笠原の陸産貝・昆虫を調べる',
+        homeDesc: '適応放散を遂げたカタマイマイ類やオガサワラゼミ・オガサワラクワガタ、注意すべき外来種まで幅広く収録しています。',
+        guideTitle: '小笠原 陸産貝・昆虫図鑑',
+        filters: ['all', '固有種', '在来種', '外来種']
+      }
+    };
+
+    // =========================================================================
+    // 4. ユーティリティ・プライバシー保護（Exif/GPS自動削除）
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('app-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Canvas再描画によりExif/GPS位置情報メタデータを完全に削ぎ落とす
+    function stripExifAndResize(dataUrl, maxSide = 640, quality = 0.82) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve('');
+        img.src = dataUrl;
+      });
+    }
+
+    function statusBadge(status) {
+      if (status === '固有種' || status === '固有亜種' || status === '固有変種') {
+        return `<span class="px-2 py-0.5 rounded-full bg-[#e6f2ec] text-[#1f543d] border border-[#b8d6c7] text-[11px] font-bold">${esc(status)}</span>`;
+      }
+      if (status === '外来種') {
+        return `<span class="px-2 py-0.5 rounded-full bg-[#fbeceb] text-[#a83830] border border-[#ebc4c0] text-[11px] font-bold">${esc(status)}</span>`;
+      }
+      if (status === '園芸種') {
+        return `<span class="px-2 py-0.5 rounded-full bg-[#f5effa] text-[#684287] border border-[#dccbe8] text-[11px] font-bold">${esc(status)}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full bg-[#e8f0f4] text-[#245269] border border-[#bfd3de] text-[11px] font-bold">${esc(status)}</span>`;
+    }
+
+    function getSymbiosisNote(status) {
+      if (status === '固有種' || status === '固有亜種' || status === '固有変種') {
+        return {
+          title: '🌿 共生コンパス（固有種・希少種との向き合い方）',
+          cls: 'bg-[#e9f2ee] border-[#bfd6cb] text-[#1d4232]',
+          text: '海洋島で長い年月をかけて進化したかけがえのない存在です。一歩引いて静かに観察し、根元や林床を踏み固めない作法を心がけましょう。'
+        };
+      }
+      if (status === '外来種') {
+        return {
+          title: '⚠️ 共生コンパス（外来種観察の作法）',
+          cls: 'bg-[#fcf0ef] border-[#e8c6c2] text-[#6e2a24]',
+          text: '観察後は靴底や衣服に種子・泥・微小生物がついていないか確認し、他の森へ持ち運ばない意識を持ちましょう。在来種との違いを知ることが保全の第一歩です。'
+        };
+      }
+      if (status === '園芸種') {
+        return {
+          title: '🌺 共生コンパス（園芸・植栽種の見どころ）',
+          cls: 'bg-[#f4eff9] border-[#d8cbe3] text-[#4c3063]',
+          text: '島の暮らしや庭先を彩る植物です。野生林への逸出を見守りつつ、野生の固有種・在来種と見比べることで島の植生の成り立ちが見えてきます。'
+        };
+      }
+      return {
+        title: '🌊 共生コンパス（在来種との向き合い方）',
+        cls: 'bg-[#eaf1f5] border-[#c2d5df] text-[#1f4254]',
+        text: '海流や風、鳥たちとつながる島の原風景をつくる生き物です。周囲の環境との結びつきを感じながら心地よく観察しましょう。'
+      };
+    }
+
+    // =========================================================================
+    // 5. タブ・分類群・ステージ切り替え
+    // =========================================================================
+    function updateCountsInHeader() {
+      const pCnt = SPECIES_DB.filter(s => s.taxon === 'plant').length;
+      const bCnt = SPECIES_DB.filter(s => s.taxon === 'bird').length;
+      const sCnt = SPECIES_DB.filter(s => s.taxon === 'snail_insect').length;
+      document.getElementById('taxon-label-plant').textContent = `植物 (${pCnt})`;
+      document.getElementById('taxon-label-bird').textContent = `鳥類 (${bCnt})`;
+      document.getElementById('taxon-label-snail_insect').textContent = `陸産貝・昆虫 (${sCnt})`;
+
+      const currentCnt = SPECIES_DB.filter(s => s.taxon === STATE.taxon).length;
+      document.getElementById('home-guide-count').textContent = `全${currentCnt}種（計${SPECIES_DB.length}種）の一覧・検索`;
+    }
+
+    function updateFeedbackSummary() {
+      const el = document.getElementById('home-fb-summary');
+      if (!el) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.feedbacks) || '[]');
+        el.textContent = list.length > 0 ? `（蓄積 ${list.length}件・Exif自動削除済）` : '（Exif/GPS自動削除済）';
+      } catch (_) {}
+    }
+
+    function switchTab(tab) {
+      STATE.tab = tab;
+      ['home', 'identify', 'photo', 'guide'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (nav) {
+          nav.className = t === tab
+            ? 'tab-active px-2.5 py-1 rounded-full transition'
+            : 'px-2.5 py-1 rounded-full text-white/85 hover:text-white transition';
+        }
+      });
+      if (tab === 'identify') renderIdentify();
+      if (tab === 'photo') renderPhotoView();
+      if (tab === 'guide') renderGuide();
+      if (tab === 'home') updateFeedbackSummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTaxon(taxon) {
+      STATE.taxon = taxon;
+      STATE.stage = 'any';
+      STATE.answers = {};
+      STATE.guideFilter = 'all';
+      STATE.lastPhotoResult = null;
+
+      document.body.classList.remove('taxon-bird', 'taxon-snail_insect');
+      if (taxon === 'bird') document.body.classList.add('taxon-bird');
+      if (taxon === 'snail_insect') document.body.classList.add('taxon-snail_insect');
+
+      const themeColors = { plant: '#264e3d', bird: '#224659', snail_insect: '#5a4632' };
+      document.getElementById('meta-theme-color')?.setAttribute('content', themeColors[taxon]);
+
+      ['plant', 'bird', 'snail_insect'].forEach(t => {
+        const btn = document.getElementById(`taxon-btn-${t}`);
+        if (!btn) return;
+        btn.className = t === taxon
+          ? 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold bg-theme text-white transition flex items-center justify-center gap-1 shrink-0'
+          : 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold text-[#48574e] transition flex items-center justify-center gap-1 shrink-0';
+      });
+
+      const meta = TAXON_META[taxon];
+      document.getElementById('header-icon').textContent = meta.icon;
+      document.getElementById('header-title').textContent = meta.headerTitle;
+      document.getElementById('home-title').textContent = meta.homeTitle;
+      document.getElementById('home-desc').textContent = meta.homeDesc;
+      document.getElementById('guide-title').textContent = meta.guideTitle;
+
+      updateCountsInHeader();
+      populateTeachSelect();
+      document.getElementById('photo-result-box').classList.add('hidden');
+
+      if (STATE.tab === 'identify') renderIdentify();
+      if (STATE.tab === 'photo') renderPhotoView();
+      if (STATE.tab === 'guide') renderGuide();
+    }
+
+    function renderStageBar(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const stages = STAGES_BY_TAXON[STATE.taxon] || [];
+      container.innerHTML = stages.map(st => {
+        const active = STATE.stage === st.id;
+        return `<button type="button" onclick="selectStage('${st.id}')" class="px-3 py-1.5 rounded-full text-xs shrink-0 transition ${
+          active ? 'bg-theme text-white font-bold' : 'bg-[#f4f3ee] border border-[#dedad0] text-[#324038] font-medium'
+        }">${esc(st.label)}</button>`;
+      }).join('');
+    }
+
+    function selectStage(stageId) {
+      STATE.stage = stageId;
+      renderStageBar('stage-selector-bar');
+      renderStageBar('photo-stage-selector-bar');
+      if (STATE.tab === 'identify') renderIdentify();
+      if (STATE.tab === 'photo' && STATE.lastPhotoResult) renderPhotoResult();
+    }
+
+    // =========================================================================
+    // 6. 質問絞り込みエンジン（不確実性ナビゲーション対応）
+    // =========================================================================
+    function computeRankedSpecies() {
+      const list = SPECIES_DB.filter(s => s.taxon === STATE.taxon);
+      const questions = QUESTIONS_BY_TAXON[STATE.taxon] || [];
+
+      const scored = list.map(sp => {
+        let logOdds = 0;
+        for (const q of questions) {
+          const ans = STATE.answers[q.id];
+          if (!ans) continue;
+          const weight = ans.tentative ? 0.55 : 1.0;
+          const err = q.err || 0.12;
+          const val = String(sp.traits?.[q.id] || '');
+          const matched = q.id === 'habitat'
+            ? val.includes(ans.value)
+            : val === ans.value;
+          logOdds += (matched ? Math.log((1 - err) / err) : Math.log(err / (1 - err))) * weight;
+        }
+        return { species: sp, logOdds };
+      });
+
+      const maxLog = Math.max(...scored.map(s => s.logOdds), 0);
+      const exps = scored.map(s => Math.exp(Math.max(-20, Math.min(20, s.logOdds - maxLog))));
+      const sum = exps.reduce((a, b) => a + b, 0) || 1;
+
+      return scored
+        .map((s, idx) => ({ species: s.species, prob: exps[idx] / sum }))
+        .sort((a, b) => b.prob - a.prob);
+    }
+
+    function renderIdentify() {
+      renderStageBar('stage-selector-bar');
+      const questions = QUESTIONS_BY_TAXON[STATE.taxon] || [];
+      const ranked = computeRankedSpecies();
+      const currentStage = (STAGES_BY_TAXON[STATE.taxon] || []).find(s => s.id === STATE.stage);
+
+      // 回答済みチップ（タップで個別解除可能）
+      const chipsEl = document.getElementById('identify-chips');
+      const ansEntries = Object.entries(STATE.answers);
+      chipsEl.innerHTML = ansEntries.map(([qId, ans]) => {
+        const q = questions.find(x => x.id === qId);
+        const ch = q?.choices.find(c => c.value === ans.value);
+        return `<button type="button" onclick="removeAnswer('${qId}')" class="px-3 py-1 rounded-full bg-white border border-[#d5d0c5] text-xs font-medium text-[#25332b] hover:bg-[#fbeceb] hover:text-[#a83830] transition">
+          ${esc(q?.label || qId)}：${esc(ch?.label.split('（')[0] || ans.value)}${ans.tentative ? '（たぶん）' : ''} ×
+        </button>`;
+      }).join('') + (ansEntries.length > 0 ? `<button type="button" onclick="resetAnswers()" class="px-3 py-1 rounded-full bg-[#efede6] text-xs font-bold text-muted">すべてリセット</button>` : '');
+
+      // 未回答の次の質問
+      const nextQ = questions.find(q => !STATE.answers[q.id]);
+      const qBox = document.getElementById('identify-question-box');
+
+      if (nextQ) {
+        qBox.innerHTML = `
+          <div class="space-y-3">
+            ${currentStage?.hint ? `<div class="rounded-xl bg-theme-soft/75 border border-[#c5d9cf] px-3 py-2 text-xs text-theme leading-relaxed">⏳ <strong>${esc(currentStage.label)}の観察ヒント：</strong>${esc(currentStage.hint)}</div>` : ''}
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-bold text-theme">質問 ${ansEntries.length + 1} / ${questions.length}（${esc(nextQ.label)}）</span>
+              <button type="button" onclick="toggleTentative()" class="px-3 py-1 rounded-full border text-xs font-semibold transition ${
+                STATE.tentative ? 'border-[#9e7a47] bg-[#f7efe2] text-[#7c5d32]' : 'border-[#d5d0c5] bg-[#faf9f5] text-muted'
+              }">
+                ${STATE.tentative ? '✓ たぶん（自信がない）ON' : '？ 自信がない（たぶん）'}
+              </button>
+            </div>
+            <h2 class="font-bold text-base sm:text-lg text-[#1d3529]">${esc(nextQ.prompt)}</h2>
+            <div class="space-y-2">
+              ${nextQ.choices.map(ch => `
+                <button type="button" onclick="selectAnswer('${nextQ.id}', '${ch.value}')" class="w-full p-3.5 rounded-xl border border-[#dedad0] bg-[#faf9f5] hover:bg-theme-soft/60 hover:border-theme text-left text-xs sm:text-sm font-medium transition flex items-center justify-between gap-2">
+                  <span>${esc(ch.label)}</span>
+                  <span class="text-theme font-bold shrink-0">›</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        qBox.innerHTML = `
+          <div class="space-y-2.5 text-center py-2">
+            <div class="text-sm font-bold text-theme">すべての質問に回答しました</div>
+            <p class="text-xs text-muted">上の条件チップをタップすると個別に解除・変更できます。</p>
+            <button type="button" onclick="resetAnswers()" class="px-4 py-2 rounded-xl bg-theme text-white text-xs font-bold">最初からやり直す</button>
+          </div>
+        `;
+      }
+
+      // 拮抗時の「迷ったときの2択観察ガイド」
+      let twoChoiceHtml = '';
+      if (ranked.length >= 2 && (ranked[0].prob - ranked[1].prob) < 0.35) {
+        const diffQ = questions.find(q => ranked[0].species.traits?.[q.id] !== ranked[1].species.traits?.[q.id]);
+        if (diffQ) {
+          const l1 = diffQ.choices.find(c => c.value === ranked[0].species.traits[diffQ.id])?.label.split('（')[0] || ranked[0].species.traits[diffQ.id];
+          const l2 = diffQ.choices.find(c => c.value === ranked[1].species.traits[diffQ.id])?.label.split('（')[0] || ranked[1].species.traits[diffQ.id];
+          twoChoiceHtml = `
+            <div class="rounded-xl bg-[#f7f4ec] border border-[#dfd8c8] p-3 space-y-1.5 text-xs">
+              <div class="font-bold text-[#6e5630]">🧭 迷ったときの観察ガイド（次に「${esc(diffQ.label)}」を見る）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                <div class="bg-white rounded-lg p-2 border border-[#e6e0d4]">もし「${esc(l1)}」なら → <strong>${esc(ranked[0].species.name)}</strong></div>
+                <div class="bg-white rounded-lg p-2 border border-[#e6e0d4]">もし「${esc(l2)}」なら → <strong>${esc(ranked[1].species.name)}</strong></div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // 候補一覧
+      const candBox = document.getElementById('identify-candidates-box');
+      candBox.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-sm sm:text-base text-[#1d3529]">有力な候補（上位6種）</h3>
+            <button type="button" onclick="openFeedbackModal('${esc(ranked[0]?.species.name || '')}', '質問絞り込み結果について')" class="text-xs text-theme underline font-semibold">
+              別の種かも・気づきを送る
+            </button>
+          </div>
+          ${twoChoiceHtml}
+          <div class="divide-y divide-[#ece8de]">
+            ${ranked.slice(0, 6).map((item, idx) => {
+              const sp = item.species;
+              const pct = Math.round(item.prob * 100);
+              return `
+                <div class="py-3 flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-bold text-theme">${idx + 1}位</span>
+                      <button type="button" onclick="openDetailModal('${sp.id}')" class="font-bold text-sm sm:text-base text-[#1d3529] hover:underline text-left">${esc(sp.name)}</button>
+                      ${statusBadge(sp.status)}
+                    </div>
+                    <p class="text-xs text-muted line-clamp-2">${esc(sp.keyPoint)}</p>
+                  </div>
+                  <div class="text-right shrink-0 space-y-1">
+                    <div class="font-bold text-sm text-theme">${pct}%</div>
+                    <button type="button" onclick="openDetailModal('${sp.id}')" class="px-2.5 py-1 rounded-lg border border-[#d5d0c5] bg-white text-[11px] font-semibold">詳細</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectAnswer(qId, value) {
+      STATE.answers[qId] = { value, tentative: STATE.tentative };
+      renderIdentify();
+    }
+    function removeAnswer(qId) {
+      delete STATE.answers[qId];
+      renderIdentify();
+    }
+    function resetAnswers() {
+      STATE.answers = {};
+      renderIdentify();
+    }
+    function toggleTentative() {
+      STATE.tentative = !STATE.tentative;
+      renderIdentify();
+    }
+
+    // =========================================================================
+    // 7. 写真判定（Gemini API + オフライン色特徴フォールバック）
+    // =========================================================================
+    function renderPhotoView() {
+      renderStageBar('photo-stage-selector-bar');
+      const key = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+      const badge = document.getElementById('api-status-badge');
+      const input = document.getElementById('gemini-api-key-input');
+      if (input && key) input.value = key;
+      if (badge) {
+        badge.textContent = key ? '✓ APIキー設定済' : '未設定（オフライン判定可）';
+      }
+      populateTeachSelect();
+    }
+
+    function saveApiKey() {
+      const val = (document.getElementById('gemini-api-key-input')?.value || '').trim();
+      if (!val) { showToast('APIキーを入力してください'); return; }
+      localStorage.setItem(STORAGE_KEYS.apiKey, val);
+      renderPhotoView();
+      showToast('APIキーを端末内に保存しました');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(STORAGE_KEYS.apiKey);
+      const input = document.getElementById('gemini-api-key-input');
+      if (input) input.value = '';
+      renderPhotoView();
+      showToast('APIキーを削除しました');
+    }
+
+    function populateTeachSelect() {
+      const sel = document.getElementById('teach-species-select');
+      if (!sel) return;
+      const list = SPECIES_DB.filter(s => s.taxon === STATE.taxon);
+      sel.innerHTML = list.map(s => `<option value="${esc(s.id)}">${esc(s.name)}（${esc(s.status)}）</option>`).join('');
+    }
+
+    function onPhotoSelected(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const rawUrl = String(reader.result || '');
+        // Exif/GPS位置情報を自動削除したクリーン画像を作成
+        const cleanUrl = await stripExifAndResize(rawUrl, 768, 0.85);
+        STATE.selectedPhotoDataUrl = cleanUrl || rawUrl;
+        document.getElementById('photo-preview-img').src = STATE.selectedPhotoDataUrl;
+        document.getElementById('photo-preview-section').classList.remove('hidden');
+        document.getElementById('photo-result-box').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function clearSelectedPhoto() {
+      STATE.selectedPhotoDataUrl = '';
+      STATE.lastPhotoResult = null;
+      document.getElementById('photo-preview-section').classList.add('hidden');
+      document.getElementById('photo-result-box').classList.add('hidden');
+    }
+
+    function registerReferencePhoto() {
+      if (!STATE.selectedPhotoDataUrl) return;
+      const spId = document.getElementById('teach-species-select')?.value;
+      const sp = SPECIES_DB.find(s => s.id === spId);
+      if (!sp) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.refPhotos) || '[]');
+        list.push({ id: 'ref_' + Date.now(), spId: sp.id, name: sp.name, taxon: sp.taxon, img: STATE.selectedPhotoDataUrl });
+        localStorage.setItem(STORAGE_KEYS.refPhotos, JSON.stringify(list.slice(-30)));
+        document.getElementById('teach-status-msg').textContent = `✓ 「${sp.name}」の正解写真として端末内に登録しました（位置情報削除済）`;
+        showToast(`「${sp.name}」をローカル学習データに登録しました`);
+      } catch (_) {
+        showToast('保存容量の上限に達しました');
+      }
+    }
+
+    async function runPhotoIdentification() {
+      if (!STATE.selectedPhotoDataUrl) return;
+      const btn = document.getElementById('btn-run-photo-ai');
+      const resBox = document.getElementById('photo-result-box');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ 小笠原の図鑑データと照合中...</span>';
+
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
+      const candidatesList = SPECIES_DB.filter(s => s.taxon === STATE.taxon);
+
+      try {
+        if (apiKey) {
+          const base64Data = STATE.selectedPhotoDataUrl.split(',')[1];
+          const speciesNames = candidatesList.map(s => `${s.name}(${s.status})`).join(', ');
+          const prompt = `あなたは小笠原諸島の生物同定の専門家です。添付の写真を分析し、以下の小笠原収録種リストを優先参照して上位3候補をJSON形式のみで返してください。
+収録種リスト: ${speciesNames}
+出力JSONスキーマ:
+{"candidates":[{"name":"種名","confidence":85,"reason":"形態的な判定理由","checkPoint":"現場で追加確認すべき観察ポイント"}],"trivia":"小笠原における生態・文化・保全の豆知識"}`;
+
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+                ]
+              }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+            })
+          });
+
+          if (!resp.ok) throw new Error('API通信エラー');
+          const data = await resp.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          const parsed = JSON.parse(rawText);
+          STATE.lastPhotoResult = { mode: 'ai', data: parsed };
+        } else {
+          // APIキー未設定時のオフラインフォールバック（質問絞り込み候補または代表種を提示）
+          const ranked = computeRankedSpecies().slice(0, 3);
+          STATE.lastPhotoResult = {
+            mode: 'offline',
+            data: {
+              candidates: ranked.map((r, i) => ({
+                name: r.species.name,
+                confidence: Math.max(25, 65 - i * 18),
+                reason: r.species.keyPoint,
+                checkPoint: 'AI自動判定を行うには上部の「🔑 AI認識設定」にGemini APIキーを保存するか、「質問」タブから特徴を絞り込んでください。'
+              })),
+              trivia: ranked[0]?.species.trivia || '小笠原諸島は大陸と一度も陸続きになったことがない海洋島であり、独自の進化を遂げた固有種が数多く生息しています。'
+            }
+          };
+        }
+        renderPhotoResult();
+      } catch (err) {
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `<div class="text-xs text-[#a83830] space-y-2">
+          <div class="font-bold">AI判定に接続できませんでした（圏外またはAPIキーエラー）</div>
+          <p>オフライン環境では「質問から探す」または「図鑑を見る」をご利用いただけます。</p>
+        </div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔍 この写真で判定する</span>';
+      }
+    }
+
+    function renderPhotoResult() {
+      const resBox = document.getElementById('photo-result-box');
+      if (!STATE.lastPhotoResult) return;
+      const { mode, data } = STATE.lastPhotoResult;
+      const cands = data.candidates || [];
+      const topCand = cands[0];
+      const matchedSp = SPECIES_DB.find(s => topCand && (s.name === topCand.name || s.name.includes(topCand.name)));
+      const currentStage = (STAGES_BY_TAXON[STATE.taxon] || []).find(s => s.id === STATE.stage);
+
+      resBox.classList.remove('hidden');
+      resBox.innerHTML = `
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between gap-2 border-b border-[#ece8de] pb-2">
+            <span class="font-bold text-sm sm:text-base text-[#1d3529]">${mode === 'ai' ? '✨ AI画像判定の候補' : '📴 オフライン観察ガイド（APIキー未設定）'}</span>
+            ${matchedSp ? statusBadge(matchedSp.status) : ''}
+          </div>
+
+          ${currentStage?.hint ? `<div class="rounded-xl bg-theme-soft/75 border border-[#c5d9cf] px-3 py-2 text-xs text-theme leading-relaxed">⏳ <strong>${esc(currentStage.label)}の注目点：</strong>${esc(currentStage.hint)}</div>` : ''}
+
+          <div class="space-y-2.5">
+            ${cands.map((c, idx) => {
+              const spObj = SPECIES_DB.find(s => s.name === c.name || s.name.includes(c.name));
+              return `
+                <div class="rounded-2xl border ${idx === 0 ? 'border-theme bg-theme-soft/35' : 'border-[#e6e0d4] bg-[#faf9f5]'} p-3.5 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-full ${idx === 0 ? 'bg-theme text-white' : 'bg-[#e6e0d4] text-[#324038]'} text-[11px] font-bold">${idx + 1}位候補</span>
+                      <span class="font-bold text-sm sm:text-base text-[#1d3529]">${esc(c.name)}</span>
+                      ${spObj ? statusBadge(spObj.status) : ''}
+                    </div>
+                    <span class="font-bold text-sm text-theme">${esc(c.confidence)}%</span>
+                  </div>
+                  <p class="text-xs text-[#2d3b33] leading-relaxed">${esc(c.reason)}</p>
+                  ${c.checkPoint ? `<p class="text-xs text-theme bg-white/85 rounded-lg p-2 border border-[#dce6e0]">🔍 <strong>追加確認ポイント：</strong>${esc(c.checkPoint)}</p>` : ''}
+                  ${spObj ? `<div class="pt-1"><button type="button" onclick="openDetailModal('${spObj.id}')" class="text-xs font-bold text-theme underline">図鑑でこの種の詳細・環境ストーリーを見る →</button></div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${data.trivia ? `
+            <div class="rounded-xl bg-[#f7f4ec] border border-[#e3dccb] p-3 text-xs space-y-1">
+              <div class="font-bold text-[#6e5630]">🏝️ 小笠原トリビア・背景</div>
+              <p class="text-[#362f23] leading-relaxed">${esc(data.trivia)}</p>
+            </div>
+          ` : ''}
+
+          <!-- 利用者フィードバック導線 -->
+          <div class="rounded-2xl bg-[#f4f3ee] border border-[#dedad0] p-3.5 space-y-2">
+            <div class="text-xs font-bold text-[#25332b]">この判定は合っていましたか？（現場の気づきを提供）</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button type="button" onclick="openFeedbackModal('${esc(topCand?.name || '')}', '判定が合っていた')" class="py-2.5 px-3 rounded-xl bg-white border border-theme text-theme font-bold hover:bg-theme-soft transition">
+                ✓ 合っていた
+              </button>
+              <button type="button" onclick="openFeedbackModal('${esc(topCand?.name || '')}', '別の種だと思う（誤判定報告）')" class="py-2.5 px-3 rounded-xl bg-theme text-white font-bold hover:opacity-95 transition">
+                ？ 別の種だと思う・迷った
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. 図鑑一覧・詳細モーダル
+    // =========================================================================
+    function renderGuide() {
+      const meta = TAXON_META[STATE.taxon];
+      const filterTabs = document.getElementById('guide-filter-tabs');
+      filterTabs.innerHTML = meta.filters.map(f => {
+        const active = STATE.guideFilter === f;
+        return `<button type="button" onclick="setGuideFilter('${f}')" class="px-3.5 py-1.5 rounded-full text-xs shrink-0 transition ${
+          active ? 'bg-theme text-white font-bold' : 'bg-[#f4f3ee] border border-[#dedad0] text-[#324038] font-medium'
+        }">${f === 'all' ? 'すべて' : esc(f)}</button>`;
+      }).join('');
+
+      const q = (document.getElementById('guide-search-input')?.value || '').trim().toLowerCase();
+      const list = SPECIES_DB.filter(sp => {
+        if (sp.taxon !== STATE.taxon) return false;
+        if (STATE.guideFilter !== 'all' && sp.status !== STATE.guideFilter) return false;
+        if (!q) return true;
+        const envTitle = ENV_STORIES[sp.env]?.title || '';
+        const text = `${sp.name} ${sp.scientific} ${sp.status} ${sp.keyPoint} ${sp.trivia} ${envTitle}`.toLowerCase();
+        return text.includes(q);
+      });
+
+      document.getElementById('guide-count-badge').textContent = `${list.length}種表示`;
+      const container = document.getElementById('guide-list-container');
+
+      if (!list.length) {
+        container.innerHTML = '<p class="text-xs text-muted py-8 text-center">該当する種が見つかりませんでした。</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(sp => `
+        <button type="button" onclick="openDetailModal('${sp.id}')" class="w-full py-3.5 text-left hover:bg-[#faf9f5] transition flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm sm:text-base text-[#1d3529]">${esc(sp.name)}</span>
+              ${statusBadge(sp.status)}
+            </div>
+            <div class="text-[11px] italic text-muted">${esc(sp.scientific)}</div>
+            <p class="text-xs text-[#324038] line-clamp-2 leading-relaxed">${esc(sp.keyPoint)}</p>
+          </div>
+          <span class="text-muted text-lg shrink-0 pt-1">›</span>
+        </button>
+      `).join('');
+    }
+
+    function setGuideFilter(f) {
+      STATE.guideFilter = f;
+      renderGuide();
+    }
+
+    function openDetailModal(spId) {
+      const sp = SPECIES_DB.find(s => s.id === spId);
+      if (!sp) return;
+      const envStory = ENV_STORIES[sp.env] || ENV_STORIES.coastal;
+      const compass = getSymbiosisNote(sp.status);
+
+      document.getElementById('detail-modal-body').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-2 border-b border-[#ece8de] pb-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-bold text-lg sm:text-xl text-[#1d3529]">${esc(sp.name)}</h3>
+                ${statusBadge(sp.status)}
+              </div>
+              <p class="text-xs italic text-muted">${esc(sp.scientific)}</p>
+            </div>
+            <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-[#efede6] flex items-center justify-center font-bold text-sm shrink-0">✕</button>
+          </div>
+
+          <div class="rounded-2xl bg-theme-soft/75 border border-[#c6dbd1] p-3.5 space-y-1">
+            <div class="text-xs font-bold text-theme">🔍 見分けのポイント</div>
+            <p class="text-xs sm:text-sm text-[#1d3529] leading-relaxed">${esc(sp.keyPoint)}</p>
+          </div>
+
+          ${sp.trivia ? `
+            <div class="rounded-2xl bg-[#f7f4ec] border border-[#e3dccb] p-3.5 space-y-1">
+              <div class="text-xs font-bold text-[#6e5630]">🏝️ 小笠原トリビア・豆知識</div>
+              <p class="text-xs sm:text-sm text-[#362f23] leading-relaxed">${esc(sp.trivia)}</p>
+            </div>
+          ` : ''}
+
+          <div class="rounded-2xl bg-white border border-[#e6e0d4] p-3.5 space-y-1">
+            <div class="text-xs font-bold text-[#245269]">🌏 環境ストーリー：${esc(envStory.title)}</div>
+            <p class="text-xs text-muted leading-relaxed">${esc(envStory.desc)}</p>
+          </div>
+
+          <div class="rounded-2xl border p-3.5 space-y-1 ${compass.cls}">
+            <div class="text-xs font-bold">${esc(compass.title)}</div>
+            <p class="text-xs leading-relaxed">${esc(compass.text)}</p>
+          </div>
+
+          <div class="pt-1">
+            <button type="button" onclick="closeDetailModal(); openFeedbackModal('${esc(sp.name)}', '見分け方・解説の補足提案')" class="w-full py-3 rounded-xl border border-theme text-theme font-bold text-xs sm:text-sm hover:bg-theme-soft transition">
+              📝 この種の見分け方・気づきを送る（写真添付可）
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9. 利用者フィードバック機能（写真添付・図鑑転用許諾・Exif/GPS自動削除）
+    // =========================================================================
+    let FB_DRAFT_PHOTO = '';
+
+    function openFeedbackModal(reportedName = '', initialType = '別の種だと思う（誤判定報告）') {
+      FB_DRAFT_PHOTO = STATE.selectedPhotoDataUrl || '';
+      const list = SPECIES_DB.filter(s => s.taxon === STATE.taxon);
+      const optionsHtml = `<option value="">（選択しない・自由入力）</option>` + list.map(s =>
+        `<option value="${esc(s.name)}" ${s.name === reportedName ? 'selected' : ''}>${esc(s.name)}（${esc(s.status)}）</option>`
+      ).join('');
+
+      document.getElementById('feedback-modal-body').innerHTML = `
+        <div class="space-y-4 text-xs sm:text-sm">
+          <div class="flex items-center justify-between border-b border-[#ece8de] pb-2.5">
+            <h3 class="font-bold text-base sm:text-lg text-[#1d3529]">📝 現場の気づき・判定フィードバック</h3>
+            <button type="button" onclick="closeFeedbackModal()" class="w-8 h-8 rounded-full bg-[#efede6] flex items-center justify-center font-bold text-sm">✕</button>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-bold text-xs text-[#25332b] block">フィードバックの種類</label>
+            <select id="fb-type-select" class="w-full px-3 py-2.5 rounded-xl border border-[#d5d0c5] bg-white text-xs sm:text-sm">
+              <option value="判定が合っていた" ${initialType === '判定が合っていた' ? 'selected' : ''}>✓ 判定が合っていた</option>
+              <option value="別の種だと思う（誤判定報告）" ${initialType === '別の種だと思う（誤判定報告）' ? 'selected' : ''}>？ 別の種だと思う（誤判定・迷った）</option>
+              <option value="見分け方・解説の補足提案" ${initialType === '見分け方・解説の補足提案' ? 'selected' : ''}>💡 見分け方・観察ポイントの補足提案</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-bold text-xs text-[#25332b] block">正しいと思う種名（または対象種）</label>
+            <select id="fb-species-select" class="w-full px-3 py-2.5 rounded-xl border border-[#d5d0c5] bg-white text-xs sm:text-sm">
+              ${optionsHtml}
+            </select>
+            <input type="text" id="fb-species-custom" placeholder="リストにない場合は種名を入力（任意）" class="w-full px-3 py-2 rounded-xl border border-[#d5d0c5] bg-[#faf9f5] text-xs" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-bold text-xs text-[#25332b] block">観察した特徴・気づきメモ（任意）</label>
+            <textarea id="fb-note-input" rows="3" placeholder="例：葉の裏に白い毛が密生していた／幼木で葉の切れ込みが深かった 等" class="w-full px-3 py-2 rounded-xl border border-[#d5d0c5] bg-white text-xs sm:text-sm"></textarea>
+          </div>
+
+          <!-- 写真添付＆利用許諾（Exif/GPS自動削除済） -->
+          <div class="rounded-2xl bg-[#f6f5f0] border border-[#dedad0] p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[#1d3529]">📷 写真の添付（任意・位置情報自動削除済）</span>
+              <label class="cursor-pointer px-3 py-1 rounded-lg bg-white border border-[#d5d0c5] font-semibold hover:bg-theme-soft">
+                写真を変更・追加
+                <input type="file" accept="image/*" class="hidden" onchange="onFeedbackPhotoChange(event)" />
+              </label>
+            </div>
+
+            <div id="fb-photo-preview-wrap" class="${FB_DRAFT_PHOTO ? '' : 'hidden'} flex items-center gap-3">
+              <img id="fb-photo-thumb" src="${FB_DRAFT_PHOTO}" alt="添付写真" class="w-16 h-16 rounded-xl object-cover border border-[#d5d0c5] bg-white shrink-0" />
+              <div class="text-[11px] text-muted space-y-1">
+                <div class="text-theme font-bold">✓ GPS位置情報・Exifメタデータを自動削除済</div>
+                <button type="button" onclick="removeFeedbackPhoto()" class="text-[#a83830] underline">添付を取り消す</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 pt-1 border-t border-[#e3dfd5]">
+              <div class="font-bold text-[#25332b]">添付写真の取り扱い・利用許諾（ご自身で撮影した写真に限ります）</div>
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input type="radio" name="fb-license" value="accuracy_only" checked class="mt-0.5" />
+                <span><strong>① 判定精度の改善（非公開の検証用）のみ</strong>に提供</span>
+              </label>
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input type="radio" name="fb-license" value="guide_public_ok" class="mt-0.5" />
+                <span><strong>② 図鑑の参考写真としての公開掲載も許諾</strong>（本人撮影・人物や個人情報の写り込みなしを確認済）</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeFeedbackModal()" class="px-4 py-3 rounded-xl border border-[#d5d0c5] bg-white font-semibold text-xs sm:text-sm">キャンセル</button>
+            <button type="button" onclick="submitFeedback()" class="flex-1 py-3 rounded-xl bg-theme text-white font-bold text-xs sm:text-sm">フィードバックを記録する</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('feedback-modal').classList.remove('hidden');
+    }
+
+    function closeFeedbackModal() {
+      document.getElementById('feedback-modal').classList.add('hidden');
+    }
+
+    function onFeedbackPhotoChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const clean = await stripExifAndResize(String(reader.result || ''), 640, 0.8);
+        FB_DRAFT_PHOTO = clean;
+        const wrap = document.getElementById('fb-photo-preview-wrap');
+        const thumb = document.getElementById('fb-photo-thumb');
+        if (wrap && thumb && clean) {
+          thumb.src = clean;
+          wrap.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeFeedbackPhoto() {
+      FB_DRAFT_PHOTO = '';
+      document.getElementById('fb-photo-preview-wrap')?.classList.add('hidden');
+    }
+
+    function submitFeedback() {
+      const fbType = document.getElementById('fb-type-select')?.value || '';
+      const spSel = document.getElementById('fb-species-select')?.value || '';
+      const spCustom = (document.getElementById('fb-species-custom')?.value || '').trim();
+      const note = (document.getElementById('fb-note-input')?.value || '').trim();
+      const license = document.querySelector('input[name="fb-license"]:checked')?.value || 'accuracy_only';
+
+      const entry = {
+        id: 'fb_' + Date.now(),
+        createdAt: new Date().toISOString(),
+        taxon: STATE.taxon,
+        stage: STATE.stage,
+        type: fbType,
+        species: spCustom || spSel || '未指定',
+        note,
+        hasPhoto: Boolean(FB_DRAFT_PHOTO),
+        photoDataUrl: FB_DRAFT_PHOTO || '',
+        exifStripped: true,
+        license: FB_DRAFT_PHOTO ? license : 'no_photo'
+      };
+
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.feedbacks) || '[]');
+        list.push(entry);
+        localStorage.setItem(STORAGE_KEYS.feedbacks, JSON.stringify(list.slice(-60)));
+        closeFeedbackModal();
+        updateFeedbackSummary();
+        showToast('フィードバックを端末内に記録しました（Exif削除済）');
+      } catch (_) {
+        showToast('保存容量が不足しています。管理画面から古いログを整理してください');
+      }
+    }
+
+    function openFeedbackManager() {
+      let list = [];
+      try {
+        list = JSON.parse(localStorage.getItem(STORAGE_KEYS.feedbacks) || '[]').reverse();
+      } catch (_) {}
+
+      const licenseLabel = {
+        guide_public_ok: '図鑑への公開転用許諾済',
+        accuracy_only: '精度改善の内部検証のみ',
+        no_photo: '写真なし'
+      };
+
+      document.getElementById('fb-manager-body').innerHTML = `
+        <div class="space-y-4 text-xs sm:text-sm">
+          <div class="flex items-center justify-between border-b border-[#ece8de] pb-2.5">
+            <h3 class="font-bold text-base sm:text-lg text-[#1d3529]">📝 蓄積された現場フィードバック（${list.length}件）</h3>
+            <button type="button" onclick="closeFeedbackManager()" class="w-8 h-8 rounded-full bg-[#efede6] flex items-center justify-center font-bold text-sm">✕</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" onclick="copyFeedbacksAsText()" class="py-2.5 px-3 rounded-xl border border-theme text-theme font-bold bg-white hover:bg-theme-soft">
+              📋 テキストコピー
+            </button>
+            <button type="button" onclick="downloadFeedbacksJson()" class="py-2.5 px-3 rounded-xl bg-theme text-white font-bold hover:opacity-95">
+              ⬇️ JSONダウンロード
+            </button>
+          </div>
+
+          <div class="space-y-2.5 max-h-[52dvh] overflow-y-auto">
+            ${list.length === 0 ? '<p class="text-center text-muted py-8">まだ記録されたフィードバックはありません。</p>' : list.map(item => `
+              <div class="rounded-2xl border border-[#e6e0d4] bg-[#faf9f5] p-3 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-[#1d3529]">${esc(item.species)}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] text-muted">${esc((item.createdAt || '').slice(0, 10))}</span>
+                    <button type="button" onclick="deleteFeedbackItem('${esc(item.id)}')" class="text-[11px] text-[#a83830] underline">削除</button>
+                  </div>
+                </div>
+                <div class="text-theme font-semibold">${esc(item.type)}</div>
+                ${item.note ? `<p class="text-[#324038] leading-relaxed">${esc(item.note)}</p>` : ''}
+                ${item.hasPhoto && item.photoDataUrl ? `
+                  <div class="flex items-center gap-2.5 pt-1">
+                    <img src="${item.photoDataUrl}" alt="提供写真" class="w-14 h-14 rounded-lg object-cover border border-[#d5d0c5]" />
+                    <span class="text-[11px] text-muted">${esc(licenseLabel[item.license] || '')}（Exif削除済）</span>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('fb-manager-modal').classList.remove('hidden');
+    }
+
+    function closeFeedbackManager() {
+      document.getElementById('fb-manager-modal').classList.add('hidden');
+    }
+
+    function deleteFeedbackItem(id) {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.feedbacks) || '[]').filter(x => x.id !== id);
+        localStorage.setItem(STORAGE_KEYS.feedbacks, JSON.stringify(list));
+        updateFeedbackSummary();
+        openFeedbackManager();
+        showToast('1件削除しました');
+      } catch (_) {}
+    }
+
+    function copyFeedbacksAsText() {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(STORAGE_KEYS.feedbacks) || '[]'); } catch (_) {}
+      if (!list.length) { showToast('出力する記録がありません'); return; }
+      const text = list.map(x => `[${(x.createdAt || '').slice(0, 10)}] ${x.species} | ${x.type} | 許諾:${x.license}${x.note ? ` | ${x.note}` : ''}`).join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('テキストをコピーしました');
+    }
+
+    function downloadFeedbacksJson() {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(STORAGE_KEYS.feedbacks) || '[]'); } catch (_) {}
+      if (!list.length) { showToast('出力する記録がありません'); return; }
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ogasawara_feedbacks_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSONファイルをダウンロードしました');
+    }
+
+    // =========================================================================
+    // 10. 初期化
+    // =========================================================================
+    updateCountsInHeader();
+    updateFeedbackSummary();
+    populateTeachSelect();
+  </script>
+</body>
+</html>
