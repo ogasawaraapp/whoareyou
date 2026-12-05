@@ -1,6 +1,6 @@
 // 小笠原の生き物図鑑 Service Worker（Network First + オフラインキャッシュ）
-const CACHE_NAME = 'ogasawara-zukan-v3-2';
-const PRECACHE_URLS = ['./', './index.html'];
+const CACHE_NAME = 'ogasawara-zukan-v3-4';
+const PRECACHE_URLS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

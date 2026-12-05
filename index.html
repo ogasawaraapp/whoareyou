@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="小笠原図鑑" />
   <meta name="theme-color" content="#264e3d" id="meta-theme-color" />
   <link rel="icon" id="dynamic-favicon" type="image/svg+xml" href="" />
   <link rel="apple-touch-icon" id="dynamic-apple-touch-icon" href="" />
-  <link rel="manifest" id="dynamic-manifest" href="" />
+  <link rel="manifest" id="dynamic-manifest" href="./manifest.json" />
   <title>小笠原の生き物（植物・動物・菌類）</title>
   <style>
     /* Base Reset & Variables (Tailwind CDN不要の完全オフライン内蔵CSS) */
@@ -523,7 +524,7 @@
     // 1. 状態・ストレージ・環境ストーリー定義
     // =========================================================================
     const APP_CONFIG = {
-      version: '3.3.0-offline-pwa-223species',
+      version: '3.4.0-installable-pwa-223species',
       geminiModel: 'gemini-2.5-flash'
     };
 
@@ -2839,23 +2840,55 @@
       document.getElementById('detail-modal').classList.add('hidden');
     }
 
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      showToast('「小笠原図鑑」をアプリとしてインストールしました！');
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          closeInstallModal();
+        }
+      } catch (_) {}
+      deferredInstallPrompt = null;
+    }
+
     function openInstallModal() {
+      if (deferredInstallPrompt) {
+        triggerPwaInstall();
+        return;
+      }
       const body = document.getElementById('install-modal-body');
       if (!body) return;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       body.innerHTML = `
         <div class="space-y-4 text-xs sm:text-sm">
           <div class="flex items-center justify-between border-b border-[#ece8de] pb-2.5">
-            <h3 class="font-bold text-base text-[#1d3529]">ホーム画面に追加する方法</h3>
+            <h3 class="font-bold text-base text-[#1d3529]">スマホにアプリとして追加</h3>
             <button type="button" onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-[#efede6] flex items-center justify-center font-bold text-sm">✕</button>
           </div>
+          ${isStandalone ? `
+            <div class="p-3 rounded-xl bg-[#e9f4ee] border border-[#bfd9cb] text-[#1e4a34] text-xs font-bold">
+              現在すでにアプリモード（ホーム画面から起動）で動作しています。
+            </div>
+          ` : ''}
           <div class="space-y-2.5 text-xs leading-relaxed text-[#212b25]">
             <div class="p-3 rounded-xl bg-[#f9f8f4] border border-[#e6e0d4]">
               <div class="font-bold text-[#1d3529] mb-1">iPhone（Safari）の場合</div>
-              <p>画面下の「共有（四角に上矢印）」アイコンをタップし、「ホーム画面に追加」を選ぶと、月とヤシのアイコンでアプリのように使えます。</p>
+              <p>画面下の「共有（四角に上矢印）」アイコンをタップし、「ホーム画面に追加」を選ぶと、月とヤシのアイコンで通常のアプリのように起動できます（iOSの仕様上、ボタンからの自動起動はできません）。</p>
             </div>
             <div class="p-3 rounded-xl bg-[#f9f8f4] border border-[#e6e0d4]">
               <div class="font-bold text-[#1d3529] mb-1">Android（Chrome）の場合</div>
-              <p>右上のメニュー（︙）から「ホーム画面に追加」または「アプリをインストール」をタップしてください。</p>
+              <p>右上のメニュー（︙）から「アプリをインストール」または「ホーム画面に追加」をタップすると、アプリとして端末にインストールされます。</p>
             </div>
           </div>
         </div>
@@ -2969,19 +3002,7 @@
         const appleIcon = document.getElementById('dynamic-apple-touch-icon');
         if (appleIcon) appleIcon.href = pngUrl;
 
-        const manifestObj = {
-          name: '小笠原の生き物図鑑（植物・動物・菌類）',
-          short_name: '小笠原図鑑',
-          start_url: './index.html',
-          display: 'standalone',
-          background_color: '#f6f5f0',
-          theme_color: '#264e3d',
-          icons: [{ src: pngUrl, sizes: '180x180', type: 'image/png' }]
-        };
-        const manEl = document.getElementById('dynamic-manifest');
-        if (manEl) {
-          manEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-        }
+
       };
       img.src = svgUrl;
 
